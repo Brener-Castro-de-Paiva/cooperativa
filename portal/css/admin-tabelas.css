@@ -301,3 +301,49 @@
         margin: 0;
     }
 }
+
+
+/* Cooperados: suspensão e reativação sem exclusão do cadastro. */
+.admin-page .admin-tabela-status.status-suspenso {
+    background: #fff0dc;
+    color: #865018;
+}
+.admin-page .admin-acoes-tabela .btn-suspender,
+.admin-page .admin-acoes-tabela .btn-reativar {
+    border: 1px solid #ddcaab;
+    border-radius: 7px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: .8rem;
+    font-weight: 700;
+}
+.admin-page .admin-acoes-tabela .btn-suspender {
+    background: #fff8ec;
+    color: #80521b;
+}
+.admin-page .admin-acoes-tabela .btn-reativar {
+    background: #e6f5ed;
+    border-color: #bfdfd2;
+    color: #176647;
+}
+.admin-page .admin-acoes-tabela button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.admin-page .admin-historico {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    padding: 13px 15px;
+    border: 1px solid #e1e9e9;
+    background: #fff;
+    border-radius: 7px;
+    font-size: .83rem;
+}
+.admin-page .admin-historico ul {
+    padding-left: 20px;
+    margin: 9px 0 0;
+}
+.admin-page .admin-historico li {
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
