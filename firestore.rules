@@ -1771,6 +1771,51 @@ service cloud.firestore {
 
 
     // ==================================================
+    // 15-A — CREDENCIAMENTOS DOS PROFISSIONAIS PARCEIROS
+    //
+    // Somente administradores ativos podem visualizar,
+    // decidir ou excluir credenciamentos.
+    //
+    // A criação pública é bloqueada nesta fase. Exigirá
+    // regras próprias e formulário validado em etapa posterior.
+    // ==================================================
+
+    match /parceiros_credenciamentos/{credenciamentoId} {
+
+      allow get, list: if administrador();
+
+      allow create: if false;
+
+      function decisaoCredenciamentoValida() {
+        return administrador()
+          && resource.data.status in [
+            'pendente', 'em_analise', 'complementacao'
+          ]
+          && request.resource.data.status in [
+            'em_analise', 'complementacao', 'aprovado', 'indeferido'
+          ]
+          && request.resource.data.status != resource.data.status
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'status', 'atualizadoEm', 'atualizadoPor'
+            ])
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasAll([
+              'status', 'atualizadoEm', 'atualizadoPor'
+            ])
+          && request.resource.data.atualizadoEm == request.time
+          && request.resource.data.atualizadoPor == request.auth.uid;
+      }
+
+      allow update: if decisaoCredenciamentoValida();
+
+      // Exclusão individual confirmada na interface.
+      // Não afeta contas de autenticação nem outras coleções.
+      allow delete: if administrador();
+    }
+
+
+    // ==================================================
     // 16 — BLOQUEIO PADRÃO
     //
     // Nenhuma outra coleção recebe autorização
