@@ -360,6 +360,8 @@ function consultaBase() {
         restricoes.push(orderBy("nome"));
         restricoes.push(orderBy(documentId()));
     } else {
+        // Preserva a apresentação alfabética da versão anterior.
+        restricoes.push(orderBy("nome"));
         restricoes.push(orderBy(documentId()));
     }
 
@@ -424,7 +426,8 @@ async function carregarInteressados({ redefinir = true, atualizarTotais = true }
 
         const [resultado, total] = await Promise.all([
             getDocs(query(base, ...restricoes)),
-            contar(base)
+            // Navegação entre páginas reutiliza a contagem do mesmo filtro.
+            redefinir ? contar(base) : Promise.resolve(totalFiltrado)
         ]);
 
         if (numeroConsulta !== versaoConsulta ||
