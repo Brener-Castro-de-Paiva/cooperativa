@@ -325,6 +325,10 @@ async function identificarPerfil(usuario) {
 
     const dados = resultado.data();
 
+    if (dados.status === "suspenso") {
+        return "suspenso";
+    }
+
     if (dados.status === "rejeitado") {
 
         return "rejeitado";
@@ -1342,6 +1346,10 @@ onAuthStateChanged(
             }
 
             const mensagens = {
+
+                suspenso:
+                    "Seu cadastro está suspenso pela administração. " +
+                    "O acesso à comunidade está temporariamente bloqueado.",
 
                 rejeitado:
                     "Sua solicitação de ingresso não está " +
