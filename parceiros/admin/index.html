@@ -68,6 +68,11 @@
 </head>
 
 <body class="adm-pagina">
+    <section id="adm-estado-acesso" class="adm-acesso-status" role="status" aria-live="polite">
+        <strong>COJURIS — Administração de Parceiros</strong>
+        <p id="adm-texto-acesso">Verificando acesso administrativo...</p>
+        <a href="../../portal/index.html">Entrar no Portal do Cooperado</a>
+    </section>
 
     <a class="adm-pular" href="#conteudo">
         Ir para o conteúdo
@@ -77,7 +82,7 @@
          LAYOUT ADMINISTRATIVO
          =============================================== -->
 
-    <div class="adm-estrutura">
+    <div class="adm-estrutura" hidden>
 
         <!-- ===========================================
              MENU LATERAL
@@ -239,7 +244,7 @@
                 <div class="adm-topo-direita">
 
                     <span class="adm-ambiente">
-                        Demonstração
+                        Administração protegida
                     </span>
 
                 </div>
@@ -289,10 +294,10 @@
                         </strong>
 
                         <p>
-                            Esta página apresenta apenas
-                            a estrutura administrativa.
-                            Nenhum credenciamento ou
-                            documento real está disponível.
+                            A gestão de credenciamentos utiliza
+                            o Firestore e exige autorização administrativa.
+                            O cadastro público de parceiros ainda
+                            será implementado.
                         </p>
 
                     </div>
@@ -379,10 +384,10 @@
                     </h2>
 
                     <p>
-                        A gestão de credenciamentos
-                        será o primeiro módulo operacional,
-                        com listagem, busca, filtros
-                        e análise individual.
+                        O módulo de credenciamentos está preparado
+                        para consultar e decidir sobre registros reais.
+                        Para liberar operações, publique as regras
+                        específicas no Firebase Console.
                     </p>
 
                 </section>
@@ -398,7 +403,7 @@
                 </span>
 
                 <span>
-                    Estrutura inicial
+                    Credenciamentos conectados ao Firestore
                 </span>
 
             </footer>
