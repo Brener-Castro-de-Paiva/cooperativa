@@ -13,6 +13,7 @@
 import {
     iniciarNavegacaoAdmin
 } from "./componentes/navegacao.js";
+import { observarAdministrador } from "../core/admin-firebase.js";
 
 
 /* ==========================================================
@@ -27,7 +28,7 @@ const modulos = [
     {
         nome: "Credenciamentos",
         descricao: "Análise de novas inscrições",
-        situacao: "Em preparação"
+        situacao: "Conectado ao Firestore"
     },
 
     {
@@ -145,7 +146,18 @@ function iniciarPaginaAdmin() {
 
     iniciarNavegacaoAdmin();
 
-    apresentarModulos();
+    observarAdministrador({
+        autorizado: () => {
+            document.getElementById("adm-estado-acesso").hidden = true;
+            document.querySelector(".adm-estrutura").hidden = false;
+            apresentarModulos();
+        },
+        bloqueado: texto => {
+            document.querySelector(".adm-estrutura").hidden = true;
+            document.getElementById("adm-estado-acesso").hidden = false;
+            document.getElementById("adm-texto-acesso").textContent = texto;
+        }
+    });
 
 }
 
