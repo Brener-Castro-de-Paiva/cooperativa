@@ -673,7 +673,7 @@ function criarLinhaInteressado(dados) {
         historico.append(titulo, listaHistorico);
         identificacao.appendChild(historico);
         botaoDetalhes.addEventListener("click", () => {
-            if (!detalhes.hidden) {
+            if (detalhes.hidden) {
                 void exibirHistoricoCooperado(dados.uid, listaHistorico);
             }
         });
