@@ -1,36 +1,12 @@
 
-/* ============================================================
-   COJURIS — ADMINISTRAÇÃO DE PROFISSIONAIS PARCEIROS
-
-   Arquivo: parceiros/js/admin/profissionais.js
-
-   01 — Importações e configuração
-   02 — Estado e elementos da interface
-   03 — Autenticação administrativa
-   04 — Indicadores
-   05 — Consultas e paginação
-   06 — Pesquisa na página atual
-   07 — Tabela de profissionais
-   08 — Detalhes individuais
-   09 — Histórico administrativo
-   10 — Suspensão e reativação
-   11 — Eventos e inicialização
-
-   Coleção:
-   parceiros_credenciamentos/{uid}
-
-   Histórico:
-   parceiros_credenciamentos/{uid}/historico/{eventoId}
-
-   Segurança:
-   As permissões efetivas dependem das regras do Firestore.
-
-   ============================================================ */
-
-
-// ============================================================
-// 01 — IMPORTAÇÕES
-// ============================================================
+/*
+ * COJURIS — Profissionais Parceiros
+ * Arquivo: parceiros/js/admin/profissionais.js
+ *
+ * Integração com Firebase Authentication e Firestore.
+ * Consultas paginadas, indicadores, filtros e histórico.
+ * Suspensão e reativação por transação atômica.
+ */
 
 import {
     auth,
@@ -51,13 +27,14 @@ import {
     startAfter,
     getDocs,
     getCountFromServer,
-    writeBatch,
+    orderBy,
+    runTransaction,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
 
 // ============================================================
-// 02 — CONFIGURAÇÕES
+// 01 — CONFIGURAÇÕES
 // ============================================================
 
 const COLECAO = "parceiros_credenciamentos";
@@ -67,49 +44,15 @@ const STATUS = Object.freeze({
     suspenso: "Suspenso"
 });
 
-const STATUS_PERMITIDOS = [
-    "aprovado",
-    "suspenso"
-];
-
-const TAMANHOS_PERMITIDOS = [
-    20,
-    50,
-    100
-];
-
-const LIMITE_HISTORICO = 30;
-
-
-// ============================================================
-// 03 — ESTADO DA APLICAÇÃO
-// ============================================================
-
-const estado = {
-    administrador: null,
-
-    registros: [],
-    selecionado: null,
-
-    pagina: 1,
-    tamanho: 20,
-
-    cursores: [null],
-    temProxima: false,
-
-    carregando: false,
-    operacao: false,
-
-    versao: 0,
-    versaoDetalhes: 0
-};
-
-
-// ============================================================
-// 04 — REFERÊNCIAS DA INTERFACE
-// ============================================================
+const TAMANHOS = [20, 50, 100];
+const HISTORICO_LIMITE = 30;
 
 const el = id => document.getElementById(id);
+
+
+// ============================================================
+// 02 — ELEMENTOS DA INTERFACE
+// ============================================================
 
 const ui = {
     estrutura: document.querySelector(".adm-estrutura"),
@@ -146,11 +89,34 @@ const ui = {
 
 
 // ============================================================
-// 05 — FUNÇÕES AUXILIARES
+// 03 — ESTADO DA APLICAÇÃO
 // ============================================================
 
-function informar(texto, tipo = "") {
-    ui.mensagem.textContent = texto;
+const estado = {
+    administrador: null,
+    registros: [],
+    selecionado: null,
+
+    pagina: 1,
+    tamanho: 20,
+    cursores: [null],
+    temProxima: false,
+
+    carregando: false,
+    operacao: false,
+
+    versaoConsulta: 0,
+    versaoDetalhes: 0,
+    versaoSessao: 0
+};
+
+
+// ============================================================
+// 04 — FUNÇÕES AUXILIARES
+// ============================================================
+
+function informar(mensagem, tipo = "") {
+    ui.mensagem.textContent = mensagem;
 
     ui.mensagem.classList.remove(
         "erro",
@@ -162,134 +128,139 @@ function informar(texto, tipo = "") {
     }
 }
 
-
-function texto(id, valor) {
-    const elemento = el(id);
-
-    if (elemento) {
-        elemento.textContent = String(valor ?? "—");
-    }
-}
-
-
-function criarElemento(tag, classe, conteudo) {
+function criar(tag, classe, valor) {
     const elemento = document.createElement(tag);
 
     if (classe) {
         elemento.className = classe;
     }
 
-    if (conteudo !== undefined) {
-        elemento.textContent = String(conteudo);
+    if (valor !== undefined) {
+        elemento.textContent = String(valor);
     }
 
     return elemento;
 }
 
+function preencher(id, valor) {
+    el(id).textContent = String(valor ?? "—");
+}
 
 function normalizar(valor) {
-    return String(valor || "")
+    return String(valor ?? "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLocaleLowerCase("pt-BR")
         .trim();
 }
 
-
 function dataFormatada(valor) {
-    if (!valor?.toDate) {
-        return "—";
-    }
-
-    const data = valor.toDate();
-
-    return data.toLocaleString("pt-BR");
+    return valor?.toDate
+        ? valor.toDate().toLocaleString("pt-BR")
+        : "—";
 }
 
-
-function verificarSessao(uid) {
-    return Boolean(
-        estado.administrador &&
-        estado.administrador.uid === uid &&
-        auth.currentUser?.uid === uid
+function sessaoValida(admin, versao) {
+    return (
+        estado.administrador?.uid === admin?.uid &&
+        auth.currentUser?.uid === admin?.uid &&
+        estado.versaoSessao === versao
     );
 }
 
 
 // ============================================================
-// 06 — CONTROLE DOS BOTÕES
+// 05 — CONTROLE DA INTERFACE
 // ============================================================
 
 function atualizarControles() {
-    const ocupado =
-        estado.carregando ||
-        estado.operacao;
-
-    const habilitado =
+    const habilitar =
         Boolean(estado.administrador) &&
-        !ocupado;
+        !estado.carregando &&
+        !estado.operacao;
 
     [
         ui.busca,
         ui.situacao,
         ui.tamanho,
         ui.atualizar
-    ].forEach(elemento => {
-        elemento.disabled = !habilitado;
+    ].forEach(campo => {
+        campo.disabled = !habilitar;
     });
 
     ui.anterior.disabled =
-        !habilitado ||
-        estado.pagina <= 1;
+        !habilitar || estado.pagina <= 1;
 
     ui.proxima.disabled =
-        !habilitado ||
-        !estado.temProxima;
+        !habilitar || !estado.temProxima;
 
-    ui.suspender.disabled = !habilitado;
-    ui.reativar.disabled = !habilitado;
+    ui.suspender.disabled = !habilitar;
+    ui.reativar.disabled = !habilitar;
 
-    ui.pagina.textContent =
-        `Página ${estado.pagina}`;
+    ui.pagina.textContent = `Página ${estado.pagina}`;
 }
 
-
-// ============================================================
-// 07 — AUTENTICAÇÃO ADMINISTRATIVA
-// ============================================================
-
-function bloquear(motivo) {
-    estado.versao++;
+function fecharDetalhes() {
     estado.versaoDetalhes++;
-
-    estado.administrador = null;
-    estado.registros = [];
     estado.selecionado = null;
+
+    ui.detalhes.hidden = true;
+}
+
+function reiniciarPaginacao() {
+    estado.versaoConsulta++;
 
     estado.pagina = 1;
     estado.cursores = [null];
     estado.temProxima = false;
+    estado.registros = [];
 
-    ui.estrutura.hidden = true;
-    ui.acesso.hidden = false;
+    ui.busca.value = "";
 
-    ui.acessoTexto.textContent = motivo;
-
-    ui.detalhes.hidden = true;
-
-    ui.corpo.replaceChildren();
-
-    ui.aprovados.textContent = "—";
-    ui.suspensos.textContent = "—";
-    ui.total.textContent = "—";
-
-    informar("Aguardando autorização administrativa.");
-
+    fecharDetalhes();
     atualizarControles();
 }
 
 
+// ============================================================
+// 06 — AUTENTICAÇÃO ADMINISTRATIVA
+// ============================================================
+
+function bloquear(motivo) {
+    estado.versaoSessao++;
+    estado.versaoConsulta++;
+
+    estado.administrador = null;
+    estado.carregando = false;
+    estado.operacao = false;
+
+    estado.registros = [];
+    estado.pagina = 1;
+    estado.cursores = [null];
+    estado.temProxima = false;
+
+    fecharDetalhes();
+
+    ui.estrutura.hidden = true;
+    ui.acesso.hidden = false;
+    ui.acessoTexto.textContent = motivo;
+
+    ui.corpo.replaceChildren();
+
+    [
+        ui.aprovados,
+        ui.suspensos,
+        ui.total
+    ].forEach(elemento => {
+        elemento.textContent = "—";
+    });
+
+    informar("Aguardando autorização administrativa.");
+    atualizarControles();
+}
+
 function autorizar(usuario) {
+    estado.versaoSessao++;
     estado.administrador = usuario;
 
     estado.carregando = false;
@@ -306,205 +277,166 @@ function autorizar(usuario) {
 
 
 // ============================================================
-// 08 — INDICADORES
+// 07 — INDICADORES
 // ============================================================
 
 async function carregarIndicadores() {
     const admin = estado.administrador;
 
-    if (!admin) {
-        return;
-    }
+    if (!admin) return;
 
-    const colecao = collection(
+    const versaoSessao = estado.versaoSessao;
+
+    const referencia = collection(
         db,
         COLECAO
     );
 
     try {
-        const [
-            resultadoAprovados,
-            resultadoSuspensos
-        ] = await Promise.all([
+        const [a, s] = await Promise.all([
             getCountFromServer(
                 query(
-                    colecao,
+                    referencia,
                     where("status", "==", "aprovado")
                 )
             ),
 
             getCountFromServer(
                 query(
-                    colecao,
+                    referencia,
                     where("status", "==", "suspenso")
                 )
             )
         ]);
 
-        if (!verificarSessao(admin.uid)) {
+        if (!sessaoValida(admin, versaoSessao)) {
             return;
         }
 
-        const aprovados =
-            resultadoAprovados.data().count;
+        const aprovados = a.data().count;
+        const suspensos = s.data().count;
 
-        const suspensos =
-            resultadoSuspensos.data().count;
+        ui.aprovados.textContent = String(aprovados);
+        ui.suspensos.textContent = String(suspensos);
 
-        ui.aprovados.textContent = aprovados;
-        ui.suspensos.textContent = suspensos;
-
-        ui.total.textContent =
-            aprovados + suspensos;
+        ui.total.textContent = String(
+            aprovados + suspensos
+        );
 
     } catch (erro) {
         console.error(
-            "Erro nos indicadores:",
+            "Indicadores:",
             erro.code || erro.message
         );
 
-        if (verificarSessao(admin.uid)) {
-            ui.aprovados.textContent = "—";
-            ui.suspensos.textContent = "—";
-            ui.total.textContent = "—";
+        if (sessaoValida(admin, versaoSessao)) {
+            [
+                ui.aprovados,
+                ui.suspensos,
+                ui.total
+            ].forEach(elemento => {
+                elemento.textContent = "—";
+            });
         }
     }
 }
 
 
 // ============================================================
-// 09 — PAGINAÇÃO
+// 08 — CONSULTA PAGINADA
 // ============================================================
 
-function reiniciarPaginacao() {
-    estado.versao++;
-
-    estado.pagina = 1;
-    estado.cursores = [null];
-
-    estado.temProxima = false;
-    estado.registros = [];
-    estado.selecionado = null;
-
-    estado.versaoDetalhes++;
-
-    ui.detalhes.hidden = true;
-
-    atualizarControles();
-}
-
-
 function construirConsulta() {
-    const colecao = collection(
+    const referencia = collection(
         db,
         COLECAO
     );
 
-    const restricoes = [];
-
     const filtro = ui.situacao.value;
 
-    if (filtro === "aprovado" ||
-        filtro === "suspenso") {
-
-        restricoes.push(
-            where("status", "==", filtro)
-        );
-
-    } else {
-
-        restricoes.push(
-            where(
+    const restricoes = [
+        filtro === "aprovado" || filtro === "suspenso"
+            ? where("status", "==", filtro)
+            : where(
                 "status",
                 "in",
-                STATUS_PERMITIDOS
-            )
-        );
-    }
+                ["aprovado", "suspenso"]
+            ),
 
-    // Uma consulta a mais permite identificar
-    // se existe a próxima página.
-    restricoes.push(
         limit(estado.tamanho + 1)
-    );
+    ];
 
     const cursor =
         estado.cursores[estado.pagina - 1];
 
     if (cursor) {
-        restricoes.push(
-            startAfter(cursor)
-        );
+        restricoes.push(startAfter(cursor));
     }
 
     return query(
-        colecao,
+        referencia,
         ...restricoes
     );
 }
 
 
 // ============================================================
-// 10 — CARREGAR PROFISSIONAIS
+// 09 — CARREGAMENTO DOS PROFISSIONAIS
 // ============================================================
 
 async function carregarProfissionais() {
     const admin = estado.administrador;
 
-    if (!admin ||
+    if (
+        !admin ||
         estado.carregando ||
-        estado.operacao) {
+        estado.operacao
+    ) {
         return;
     }
 
-    const versao = ++estado.versao;
+    const versaoSessao = estado.versaoSessao;
+    const versao = ++estado.versaoConsulta;
 
     estado.carregando = true;
-
     atualizarControles();
 
-    informar(
-        "Consultando profissionais no Firestore..."
-    );
+    informar("Consultando profissionais no Firestore...");
 
     try {
-        const consulta = construirConsulta();
-
-        const resultado = await getDocs(consulta);
+        const resultado = await getDocs(
+            construirConsulta()
+        );
 
         if (
-            versao !== estado.versao ||
-            !verificarSessao(admin.uid)
+            versao !== estado.versaoConsulta ||
+            !sessaoValida(admin, versaoSessao)
         ) {
             return;
         }
 
-        const documentos = resultado.docs;
+        const docs = resultado.docs;
 
         estado.temProxima =
-            documentos.length > estado.tamanho;
+            docs.length > estado.tamanho;
 
-        const paginaDocs =
-            documentos.slice(
-                0,
-                estado.tamanho
-            );
+        const documentosPagina = docs.slice(
+            0,
+            estado.tamanho
+        );
 
-        estado.registros =
-            paginaDocs.map(documento => ({
-                id: documento.id,
-                ...documento.data()
-            }));
+        estado.registros = documentosPagina.map(
+            documento => ({
+                ...documento.data(),
+                id: documento.id
+            })
+        );
 
-        const ultimo =
-            paginaDocs[paginaDocs.length - 1];
+        const ultimo = documentosPagina.at(-1);
 
         if (estado.temProxima && ultimo) {
-            estado.cursores[estado.pagina] =
-                ultimo;
+            estado.cursores[estado.pagina] = ultimo;
         }
-
-        ui.busca.value = "";
 
         renderizarTabela();
 
@@ -513,12 +445,15 @@ async function carregarProfissionais() {
         );
 
     } catch (erro) {
-        if (versao !== estado.versao) {
+        if (
+            versao !== estado.versaoConsulta ||
+            !sessaoValida(admin, versaoSessao)
+        ) {
             return;
         }
 
         console.error(
-            "Erro ao consultar profissionais:",
+            "Consulta de profissionais:",
             erro.code || erro.message
         );
 
@@ -529,12 +464,15 @@ async function carregarProfissionais() {
 
         informar(
             "Não foi possível consultar os profissionais. " +
-            "Confira as permissões do Firestore e os índices da consulta.",
+            "Verifique as permissões e os índices do Firestore.",
             "erro"
         );
 
     } finally {
-        if (versao === estado.versao) {
+        if (
+            versao === estado.versaoConsulta &&
+            sessaoValida(admin, versaoSessao)
+        ) {
             estado.carregando = false;
             atualizarControles();
         }
@@ -543,38 +481,30 @@ async function carregarProfissionais() {
 
 
 // ============================================================
-// 11 — PESQUISA NA PÁGINA ATUAL
+// 10 — PESQUISA NA PÁGINA ATUAL
 // ============================================================
 
 function registrosFiltrados() {
-    const pesquisa = normalizar(
-        ui.busca.value
-    );
+    const pesquisa = normalizar(ui.busca.value);
 
     if (!pesquisa) {
-        return [...estado.registros];
+        return estado.registros;
     }
 
-    return estado.registros.filter(
-        profissional => {
-            const campos = [
-                profissional.nome,
-                profissional.email,
-                profissional.especialidade,
-                profissional.localidade,
-                profissional.registro
-            ];
-
-            return campos.some(campo =>
-                normalizar(campo).includes(pesquisa)
-            );
-        }
-    );
+    return estado.registros.filter(profissional => [
+        profissional.nome,
+        profissional.email,
+        profissional.especialidade,
+        profissional.localidade,
+        profissional.registro
+    ].some(valor =>
+        normalizar(valor).includes(pesquisa)
+    ));
 }
 
 
 // ============================================================
-// 12 — RENDERIZAR TABELA
+// 11 — RENDERIZAÇÃO DA TABELA
 // ============================================================
 
 function renderizarTabela() {
@@ -584,9 +514,9 @@ function renderizarTabela() {
         document.createDocumentFragment();
 
     if (!registros.length) {
-        const linha = document.createElement("tr");
+        const linha = criar("tr");
 
-        const celula = criarElemento(
+        const celula = criar(
             "td",
             "adm-tabela-vazia",
             "Nenhum profissional encontrado nesta página."
@@ -598,67 +528,38 @@ function renderizarTabela() {
         fragmento.appendChild(linha);
 
     } else {
+        for (const profissional of registros) {
+            const linha = criar("tr");
 
-        registros.forEach(profissional => {
-            const linha =
-                document.createElement("tr");
+            const nome = criar("td");
 
-            // Profissional
-
-            const celulaNome =
-                document.createElement("td");
-
-            celulaNome.append(
-                criarElemento(
+            nome.append(
+                criar(
                     "strong",
                     "pro-nome",
                     profissional.nome || "Não informado"
                 ),
 
-                criarElemento(
+                criar(
                     "small",
                     "pro-email",
                     profissional.email || "—"
                 )
             );
 
-            // Especialidade
+            const situacao = criar("td");
 
-            const celulaEspecialidade =
-                criarElemento(
-                    "td",
-                    "",
-                    profissional.especialidade || "—"
-                );
-
-            // Localidade
-
-            const celulaLocalidade =
-                criarElemento(
-                    "td",
-                    "",
-                    profissional.localidade || "—"
-                );
-
-            // Situação
-
-            const celulaStatus =
-                document.createElement("td");
-
-            const status = criarElemento(
-                "span",
-                `adm-status adm-status-${profissional.status}`,
-                STATUS[profissional.status] || "—"
+            situacao.appendChild(
+                criar(
+                    "span",
+                    `adm-status adm-status-${profissional.status}`,
+                    STATUS[profissional.status] || "—"
+                )
             );
 
-            celulaStatus.appendChild(status);
+            const acao = criar("td");
 
-            // Ação
-
-            const celulaAcao =
-                document.createElement("td");
-
-            const botao = criarElemento(
+            const botao = criar(
                 "button",
                 "pro-acao",
                 "Gerenciar"
@@ -676,34 +577,47 @@ function renderizarTabela() {
                 () => abrirDetalhes(profissional)
             );
 
-            celulaAcao.appendChild(botao);
+            acao.appendChild(botao);
 
             linha.append(
-                celulaNome,
-                celulaEspecialidade,
-                celulaLocalidade,
-                celulaStatus,
-                celulaAcao
+                nome,
+
+                criar(
+                    "td",
+                    "",
+                    profissional.especialidade || "—"
+                ),
+
+                criar(
+                    "td",
+                    "",
+                    profissional.localidade || "—"
+                ),
+
+                situacao,
+                acao
             );
 
             fragmento.appendChild(linha);
-        });
+        }
     }
 
     ui.corpo.replaceChildren(fragmento);
 
     ui.resumo.textContent =
         `${registros.length} exibido(s) na página ${estado.pagina}.` +
-        (estado.temProxima
-            ? " Existem mais registros."
-            : "");
+        (
+            estado.temProxima
+                ? " Existem mais registros."
+                : ""
+        );
 
     atualizarControles();
 }
 
 
 // ============================================================
-// 13 — DETALHES DO PROFISSIONAL
+// 12 — DETALHES DO PROFISSIONAL
 // ============================================================
 
 function abrirDetalhes(profissional) {
@@ -716,38 +630,29 @@ function abrirDetalhes(profissional) {
     }
 
     estado.selecionado = profissional;
-
     estado.versaoDetalhes++;
 
-    texto(
-        "pro-detalhe-nome",
-        profissional.nome
-    );
+    const campos = {
+        "pro-detalhe-nome": profissional.nome,
 
-    texto(
-        "pro-detalhe-especialidade",
-        profissional.especialidade
-    );
+        "pro-detalhe-especialidade":
+            profissional.especialidade,
 
-    texto(
-        "pro-detalhe-email",
-        profissional.email
-    );
+        "pro-detalhe-email": profissional.email,
 
-    texto(
-        "pro-detalhe-localidade",
-        profissional.localidade
-    );
+        "pro-detalhe-localidade":
+            profissional.localidade,
 
-    texto(
-        "pro-detalhe-registro",
-        profissional.registro
-    );
+        "pro-detalhe-registro":
+            profissional.registro,
 
-    texto(
-        "pro-detalhe-status",
-        STATUS[profissional.status] || "—"
-    );
+        "pro-detalhe-status":
+            STATUS[profissional.status] || "—"
+    };
+
+    for (const [campo, valor] of Object.entries(campos)) {
+        preencher(campo, valor);
+    }
 
     ui.suspender.hidden =
         profissional.status !== "aprovado";
@@ -771,20 +676,19 @@ function abrirDetalhes(profissional) {
 
 
 // ============================================================
-// 14 — HISTÓRICO ADMINISTRATIVO
+// 13 — HISTÓRICO ADMINISTRATIVO
 // ============================================================
 
 async function carregarHistorico(uid) {
     const admin = estado.administrador;
 
-    if (!admin) {
-        return;
-    }
+    if (!admin) return;
 
+    const versaoSessao = estado.versaoSessao;
     const versao = estado.versaoDetalhes;
 
     ui.historico.replaceChildren(
-        criarElemento(
+        criar(
             "li",
             "",
             "Consultando histórico administrativo..."
@@ -792,38 +696,34 @@ async function carregarHistorico(uid) {
     );
 
     try {
-        const referencia = collection(
-            db,
-            COLECAO,
-            uid,
-            "historico"
+        const consulta = query(
+            collection(
+                db,
+                COLECAO,
+                uid,
+                "historico"
+            ),
+
+            orderBy("ocorridoEm", "desc"),
+            limit(HISTORICO_LIMITE)
         );
 
-        const resultado =
-            await getDocs(referencia);
+        const resultado = await getDocs(consulta);
 
         if (
             versao !== estado.versaoDetalhes ||
             estado.selecionado?.id !== uid ||
-            !verificarSessao(admin.uid)
+            !sessaoValida(admin, versaoSessao)
         ) {
             return;
         }
 
-        const eventos = resultado.docs
-            .map(documento => documento.data())
-            .sort((a, b) =>
-                (b.ocorridoEm?.toMillis?.() || 0) -
-                (a.ocorridoEm?.toMillis?.() || 0)
-            )
-            .slice(0, LIMITE_HISTORICO);
-
         const fragmento =
             document.createDocumentFragment();
 
-        if (!eventos.length) {
+        if (resultado.empty) {
             fragmento.appendChild(
-                criarElemento(
+                criar(
                     "li",
                     "",
                     "Nenhuma suspensão ou reativação registrada."
@@ -831,43 +731,41 @@ async function carregarHistorico(uid) {
             );
 
         } else {
+            for (const documento of resultado.docs) {
+                const evento = documento.data();
 
-            eventos.forEach(evento => {
                 const ato =
                     evento.statusNovo === "suspenso"
                         ? "Suspensão"
                         : "Reativação";
 
-                const data =
-                    dataFormatada(evento.ocorridoEm);
-
-                const motivo =
-                    evento.motivo || "Não informado";
-
-                const item = criarElemento(
-                    "li",
-                    "",
-                    `${data} — ${ato}. Motivo: ${motivo}`
+                fragmento.appendChild(
+                    criar(
+                        "li",
+                        "",
+                        `${dataFormatada(evento.ocorridoEm)} — ` +
+                        `${ato}. Motivo: ` +
+                        `${evento.motivo || "Não informado"}`
+                    )
                 );
-
-                fragmento.appendChild(item);
-            });
+            }
         }
 
         ui.historico.replaceChildren(fragmento);
 
     } catch (erro) {
         console.error(
-            "Erro ao consultar histórico:",
+            "Histórico:",
             erro.code || erro.message
         );
 
         if (
             versao === estado.versaoDetalhes &&
-            estado.selecionado?.id === uid
+            estado.selecionado?.id === uid &&
+            sessaoValida(admin, versaoSessao)
         ) {
             ui.historico.replaceChildren(
-                criarElemento(
+                criar(
                     "li",
                     "",
                     "Histórico indisponível. Confira as permissões."
@@ -879,21 +777,23 @@ async function carregarHistorico(uid) {
 
 
 // ============================================================
-// 15 — SUSPENSÃO E REATIVAÇÃO
+// 14 — SUSPENSÃO E REATIVAÇÃO
 // ============================================================
 
 async function alterarSituacao(reativar) {
     const profissional = estado.selecionado;
-    const administrador = estado.administrador;
+    const admin = estado.administrador;
 
     if (
         !profissional ||
-        !administrador ||
-        estado.operacao ||
-        estado.carregando
+        !admin ||
+        estado.carregando ||
+        estado.operacao
     ) {
         return;
     }
+
+    const versaoSessao = estado.versaoSessao;
 
     const statusAnterior =
         reativar ? "suspenso" : "aprovado";
@@ -903,24 +803,24 @@ async function alterarSituacao(reativar) {
 
     if (profissional.status !== statusAnterior) {
         informar(
-            "A situação atual não permite esta operação.",
+            "A situação exibida não permite esta operação. " +
+            "Atualize a lista.",
             "erro"
         );
 
         return;
     }
 
-    // Exigência administrativa de justificativa.
+    // Justificativa administrativa obrigatória.
 
     const resposta = window.prompt(
-        reativar
-            ? `Informe o motivo da reativação de ${profissional.nome} (10 a 500 caracteres):`
-            : `Informe o motivo da suspensão de ${profissional.nome} (10 a 500 caracteres):`
+        `Informe a justificativa para ` +
+        `${reativar ? "reativar" : "suspender"} o cadastro de ` +
+        `${profissional.nome || "profissional"} ` +
+        `(10 a 500 caracteres):`
     );
 
-    if (resposta === null) {
-        return;
-    }
+    if (resposta === null) return;
 
     const motivo = resposta.trim();
 
@@ -938,11 +838,13 @@ async function alterarSituacao(reativar) {
 
     const confirmacao = window.confirm(
         `Confirma a ${reativar ? "reativação" : "suspensão"} ` +
-        `de ${profissional.nome}?\n\n` +
-        "A decisão será registrada no histórico administrativo."
+        `de ${profissional.nome || "profissional"}?\n\n` +
+        "A decisão será registrada no histórico."
     );
 
-    if (!confirmacao) {
+    if (!confirmacao) return;
+
+    if (!sessaoValida(admin, versaoSessao)) {
         return;
     }
 
@@ -953,6 +855,7 @@ async function alterarSituacao(reativar) {
     informar("Registrando decisão administrativa...");
 
     let sucesso = false;
+    let falhaStatus = false;
 
     try {
         const registroRef = doc(
@@ -961,75 +864,119 @@ async function alterarSituacao(reativar) {
             profissional.id
         );
 
-        const historicoRef = doc(
+        const eventoRef = doc(
             collection(
                 registroRef,
                 "historico"
             )
         );
 
-        const lote = writeBatch(db);
+        // A transação relê o cadastro antes de gravar.
 
-        // Campos da mudança de situação.
+        await runTransaction(db, async transacao => {
+            const atual = await transacao.get(registroRef);
 
-        const campos = {
-            status: statusNovo,
-            atualizadoEm: serverTimestamp(),
-            atualizadoPor: administrador.uid
-        };
-
-        if (reativar) {
-            campos.reativadoEm = serverTimestamp();
-            campos.reativadoPor = administrador.uid;
-
-        } else {
-            campos.suspensaoMotivo = motivo;
-            campos.suspensoEm = serverTimestamp();
-            campos.suspensoPor = administrador.uid;
-        }
-
-        // Atualizar situação do profissional.
-
-        lote.update(
-            registroRef,
-            campos
-        );
-
-        // Criar histórico administrativo.
-
-        lote.set(
-            historicoRef,
-            {
-                statusAnterior,
-                statusNovo,
-                motivo,
-                administradorUid: administrador.uid,
-                ocorridoEm: serverTimestamp()
+            if (!atual.exists()) {
+                throw new Error("registro_inexistente");
             }
-        );
 
-        // As operações são gravadas em um
-        // único lote atômico no Firestore.
+            if (atual.data().status !== statusAnterior) {
+                throw new Error("status_alterado");
+            }
 
-        await lote.commit();
+            if (!sessaoValida(admin, versaoSessao)) {
+                throw new Error("sessao_alterada");
+            }
+
+            // Dados da mudança administrativa.
+
+            const campos = {
+                status: statusNovo,
+
+                atualizadoEm: serverTimestamp(),
+
+                atualizadoPor: admin.uid
+            };
+
+            if (reativar) {
+                campos.reativadoEm = serverTimestamp();
+                campos.reativadoPor = admin.uid;
+
+            } else {
+                campos.suspensaoMotivo = motivo;
+                campos.suspensoEm = serverTimestamp();
+                campos.suspensoPor = admin.uid;
+            }
+
+            // Atualização do cadastro.
+
+            transacao.update(
+                registroRef,
+                campos
+            );
+
+            // Registro do histórico administrativo.
+
+            transacao.set(
+                eventoRef,
+                {
+                    statusAnterior,
+                    statusNovo,
+                    motivo,
+
+                    administradorUid: admin.uid,
+
+                    ocorridoEm: serverTimestamp()
+                }
+            );
+        });
 
         sucesso = true;
 
     } catch (erro) {
+        falhaStatus = erro.message === "status_alterado";
+
         console.error(
-            "Erro na decisão administrativa:",
+            "Decisão administrativa:",
             erro.code || erro.message
         );
 
-        informar(
-            "Não foi possível concluir a operação. " +
-            "Confira as permissões do Firestore.",
-            "erro"
-        );
+        if (sessaoValida(admin, versaoSessao)) {
+            if (falhaStatus) {
+                informar(
+                    "A situação deste profissional foi alterada " +
+                    "por outra operação. Atualize os registros.",
+                    "erro"
+                );
+
+            } else if (
+                erro.message === "registro_inexistente"
+            ) {
+                informar(
+                    "O cadastro não foi localizado no Firestore.",
+                    "erro"
+                );
+
+            } else if (
+                erro.message !== "sessao_alterada"
+            ) {
+                informar(
+                    "Não foi possível concluir a operação. " +
+                    "Confira as permissões do Firestore.",
+                    "erro"
+                );
+            }
+        }
 
     } finally {
-        estado.operacao = false;
-        atualizarControles();
+        if (sessaoValida(admin, versaoSessao)) {
+            estado.operacao = false;
+            atualizarControles();
+        }
+    }
+
+    if (!sessaoValida(admin, versaoSessao)) {
+        return;
     }
 
     if (sucesso) {
@@ -1038,156 +985,144 @@ async function alterarSituacao(reativar) {
         await carregarProfissionais();
         await carregarIndicadores();
 
-        informar(
-            reativar
-                ? "Profissional reativado. Histórico registrado."
-                : "Profissional suspenso. Histórico registrado.",
-            "sucesso"
-        );
+        if (sessaoValida(admin, versaoSessao)) {
+            informar(
+                reativar
+                    ? "Profissional reativado. Decisão registrada no histórico."
+                    : "Profissional suspenso. Decisão registrada no histórico.",
+                "sucesso"
+            );
+        }
+
+    } else if (falhaStatus) {
+        // Recarrega o cadastro quando outro administrador
+        // realizou uma alteração concorrente.
+
+        reiniciarPaginacao();
+        await carregarProfissionais();
     }
 }
 
 
 // ============================================================
-// 16 — EVENTOS
+// 15 — EVENTOS
 // ============================================================
 
 function iniciarEventos() {
 
-    // Pesquisa textual local.
+    // Pesquisa textual na página atual.
 
     ui.busca.addEventListener(
         "input",
-        () => renderizarTabela()
+        renderizarTabela
     );
 
     // Filtro de situação.
 
-    ui.situacao.addEventListener(
-        "change",
-        () => {
-            if (
-                estado.carregando ||
-                estado.operacao
-            ) {
-                return;
-            }
-
-            reiniciarPaginacao();
-
-            void carregarProfissionais();
+    ui.situacao.addEventListener("change", () => {
+        if (
+            estado.carregando ||
+            estado.operacao
+        ) {
+            return;
         }
-    );
 
-    // Tamanho da página.
+        reiniciarPaginacao();
 
-    ui.tamanho.addEventListener(
-        "change",
-        () => {
-            if (
-                estado.carregando ||
-                estado.operacao
-            ) {
-                return;
-            }
+        void carregarProfissionais();
+    });
 
-            const valor = Number(
-                ui.tamanho.value
-            );
+    // Quantidade de registros.
 
-            if (!TAMANHOS_PERMITIDOS.includes(valor)) {
-                return;
-            }
-
-            estado.tamanho = valor;
-
-            reiniciarPaginacao();
-
-            void carregarProfissionais();
+    ui.tamanho.addEventListener("change", () => {
+        if (
+            estado.carregando ||
+            estado.operacao
+        ) {
+            return;
         }
-    );
 
-    // Atualização manual.
+        const tamanho = Number(ui.tamanho.value);
 
-    ui.atualizar.addEventListener(
-        "click",
-        () => {
-            if (
-                estado.carregando ||
-                estado.operacao
-            ) {
-                return;
-            }
-
-            reiniciarPaginacao();
-
-            void carregarProfissionais();
-            void carregarIndicadores();
+        if (!TAMANHOS.includes(tamanho)) {
+            return;
         }
-    );
+
+        estado.tamanho = tamanho;
+
+        reiniciarPaginacao();
+
+        void carregarProfissionais();
+    });
+
+    // Atualizar registros e indicadores.
+
+    ui.atualizar.addEventListener("click", () => {
+        if (
+            estado.carregando ||
+            estado.operacao
+        ) {
+            return;
+        }
+
+        reiniciarPaginacao();
+
+        void carregarProfissionais();
+        void carregarIndicadores();
+    });
 
     // Página anterior.
 
-    ui.anterior.addEventListener(
-        "click",
-        () => {
-            if (
-                estado.carregando ||
-                estado.operacao ||
-                estado.pagina <= 1
-            ) {
-                return;
-            }
-
-            estado.pagina--;
-
-            void carregarProfissionais();
+    ui.anterior.addEventListener("click", () => {
+        if (
+            estado.carregando ||
+            estado.operacao ||
+            estado.pagina <= 1
+        ) {
+            return;
         }
-    );
+
+        estado.pagina--;
+
+        fecharDetalhes();
+
+        void carregarProfissionais();
+    });
 
     // Próxima página.
 
-    ui.proxima.addEventListener(
-        "click",
-        () => {
-            if (
-                estado.carregando ||
-                estado.operacao ||
-                !estado.temProxima
-            ) {
-                return;
-            }
-
-            estado.pagina++;
-
-            void carregarProfissionais();
+    ui.proxima.addEventListener("click", () => {
+        if (
+            estado.carregando ||
+            estado.operacao ||
+            !estado.temProxima
+        ) {
+            return;
         }
-    );
+
+        estado.pagina++;
+
+        fecharDetalhes();
+
+        void carregarProfissionais();
+    });
 
     // Fechar detalhes.
 
-    ui.fechar.addEventListener(
-        "click",
-        () => {
-            if (estado.operacao) {
-                return;
-            }
-
-            estado.versaoDetalhes++;
-            estado.selecionado = null;
-
-            ui.detalhes.hidden = true;
+    ui.fechar.addEventListener("click", () => {
+        if (!estado.operacao) {
+            fecharDetalhes();
         }
-    );
+    });
 
-    // Suspensão administrativa.
+    // Suspensão.
 
     ui.suspender.addEventListener(
         "click",
         () => void alterarSituacao(false)
     );
 
-    // Reativação administrativa.
+    // Reativação.
 
     ui.reativar.addEventListener(
         "click",
@@ -1197,15 +1132,13 @@ function iniciarEventos() {
 
 
 // ============================================================
-// 17 — INICIALIZAÇÃO
+// 16 — INICIALIZAÇÃO
 // ============================================================
 
 function iniciar() {
-
     iniciarNavegacaoAdmin();
 
     iniciarEventos();
-
     atualizarControles();
 
     observarAdministrador({
@@ -1214,9 +1147,7 @@ function iniciar() {
     });
 }
 
-
 if (document.readyState === "loading") {
-
     document.addEventListener(
         "DOMContentLoaded",
         iniciar,
