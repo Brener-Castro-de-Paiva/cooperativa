@@ -1782,9 +1782,48 @@ service cloud.firestore {
 
     match /parceiros_credenciamentos/{credenciamentoId} {
 
-      allow get, list: if administrador();
+      // O interessado consulta apenas o seu documento (ID = UID).
+      // Somente administradores podem listar a coleção.
+      allow get: if administrador()
+        || (autenticado() && request.auth.uid == credenciamentoId);
+      allow list: if administrador();
 
-      allow create: if false;
+      // Cadastro inicial: uma solicitação por UID.
+      // Campos estritos impedem aprovação, autoria ou status arbitrários.
+      function cadastroParceiroValido() {
+        return autenticado()
+          && request.auth.uid == credenciamentoId
+          && request.auth.token.email is string
+          && request.resource.data.keys().hasAll([
+            'nome', 'email', 'especialidade', 'localidade',
+            'registro', 'status', 'recebidoEm', 'declaracaoVerdadeira'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'nome', 'email', 'especialidade', 'localidade',
+            'registro', 'status', 'recebidoEm', 'declaracaoVerdadeira'
+          ])
+          && request.resource.data.nome is string
+          && request.resource.data.nome.size() >= 3
+          && request.resource.data.nome.size() <= 150
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.especialidade is string
+          && request.resource.data.especialidade in [
+            'Contabilidade', 'Perícia contábil', 'Cálculos judiciais',
+            'Engenharia', 'Perícia digital', 'Tecnologia',
+            'Outras especialidades'
+          ]
+          && request.resource.data.localidade is string
+          && request.resource.data.localidade.size() >= 5
+          && request.resource.data.localidade.size() <= 110
+          && request.resource.data.registro is string
+          && request.resource.data.registro.size() >= 2
+          && request.resource.data.registro.size() <= 120
+          && request.resource.data.status == 'pendente'
+          && request.resource.data.recebidoEm == request.time
+          && request.resource.data.declaracaoVerdadeira == true;
+      }
+
+      allow create: if cadastroParceiroValido();
 
       function decisaoCredenciamentoValida() {
         return administrador()
