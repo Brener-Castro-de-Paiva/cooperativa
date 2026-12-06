@@ -269,12 +269,12 @@ async function carregarPainel(usuario, versao) {
 
     } finally {
 
-        // A trava deve ser liberada mesmo se a
-        // sessão tiver mudado durante a consulta.
-
-        ocupado = false;
-
-        atualizarBotoes();
+        // Uma consulta antiga não deve modificar os
+        // controles de uma nova sessão nem o fluxo de saída.
+        if (sessaoValida(usuario, versao)) {
+            ocupado = false;
+            atualizarBotoes();
+        }
     }
 }
 
@@ -290,6 +290,12 @@ onAuthStateChanged(
 
         usuarioAtual = usuario;
 
+        // Uma nova sessão invalida qualquer consulta anterior.
+        // Durante a saída, os controles permanecem bloqueados.
+        if (!saindo) {
+            ocupado = false;
+        }
+
         ocultarConteudo();
         atualizarBotoes();
 
@@ -298,7 +304,9 @@ onAuthStateChanged(
             return;
         }
 
-        void carregarPainel(usuario, versao);
+        if (!saindo) {
+            void carregarPainel(usuario, versao);
+        }
 
     },
 
