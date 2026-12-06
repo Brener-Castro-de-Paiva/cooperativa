@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#103747">
+
+    <title>Minha Área Profissional | COJURIS</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+    <link rel="stylesheet" href="../css/individual/painel.css">
+</head>
+
+<body class="individual-corpo">
+
+    <!-- CABEÇALHO -->
+
+    <header class="cabecalho">
+
+        <div class="container cabecalho-conteudo individual-topo">
+
+            <a
+                href="../index.html"
+                class="marca"
+                aria-label="Portal de Parceiros COJURIS"
+            >
+                <span class="marca-simbolo" aria-hidden="true">
+                    ◈
+                </span>
+
+                <span class="marca-identidade">
+                    <strong>COJURIS</strong>
+                    <small>Área Individual do Profissional</small>
+                </span>
+            </a>
+
+            <nav
+                class="individual-topo-acoes"
+                aria-label="Navegação da conta"
+            >
+
+                <a
+                    class="individual-link"
+                    href="../index.html"
+                >
+                    Portal de Parceiros
+                </a>
+
+                <button
+                    id="botao-sair-parceiro"
+                    type="button"
+                    class="individual-botao-secundario"
+                    disabled
+                >
+                    Sair
+                </button>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <!-- CONTEÚDO -->
+
+    <main class="container individual-principal">
+
+        <section class="individual-introducao">
+
+            <p class="sobretitulo">
+                PORTAL INDIVIDUAL
+            </p>
+
+            <h1>Minha área profissional</h1>
+
+            <p>
+                Acompanhe a situação do credenciamento
+                e consulte suas informações profissionais.
+            </p>
+
+        </section>
+
+        <p
+            id="painel-mensagem"
+            class="individual-mensagem"
+            role="status"
+            aria-live="polite"
+        >
+            Verificando sua conta...
+        </p>
+
+        <!-- CONTA SEM CREDENCIAMENTO -->
+
+        <section
+            id="painel-sem-cadastro"
+            class="individual-cartao"
+            hidden
+            aria-labelledby="titulo-sem-cadastro"
+        >
+
+            <h2 id="titulo-sem-cadastro">
+                Credenciamento não localizado
+            </h2>
+
+            <p>
+                Sua conta está autenticada, mas ainda não
+                possui uma solicitação profissional vinculada.
+            </p>
+
+            <a
+                class="botao botao-primario"
+                href="../cadastro.html"
+            >
+                Solicitar credenciamento
+            </a>
+
+        </section>
+
+        <!-- DADOS DO PROFISSIONAL -->
+
+        <div id="painel-conteudo" hidden>
+
+            <!-- SITUAÇÃO CADASTRAL -->
+
+            <section
+                class="individual-cartao individual-resumo"
+                aria-labelledby="titulo-situacao"
+            >
+
+                <div>
+
+                    <p class="sobretitulo">
+                        MEU CREDENCIAMENTO
+                    </p>
+
+                    <h2 id="titulo-situacao">
+                        Situação cadastral
+                    </h2>
+
+                    <p id="painel-descricao-status">
+                        —
+                    </p>
+
+                </div>
+
+                <span
+                    id="painel-status"
+                    class="individual-status"
+                >
+                    —
+                </span>
+
+            </section>
+
+            <!-- INFORMAÇÕES PROFISSIONAIS -->
+
+            <section
+                class="individual-cartao"
+                aria-labelledby="titulo-meus-dados"
+            >
+
+                <div class="individual-cabecalho-secao">
+
+                    <h2 id="titulo-meus-dados">
+                        Meus dados profissionais
+                    </h2>
+
+                    <button
+                        id="botao-atualizar-painel"
+                        type="button"
+                        class="individual-botao-secundario"
+                    >
+                        Atualizar informações
+                    </button>
+
+                </div>
+
+                <dl class="individual-dados">
+
+                    <div>
+                        <dt>Nome completo</dt>
+                        <dd id="painel-nome">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>E-mail</dt>
+                        <dd id="painel-email">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Especialidade</dt>
+                        <dd id="painel-especialidade">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Localidade</dt>
+                        <dd id="painel-localidade">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Registro profissional</dt>
+                        <dd id="painel-registro">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Data do credenciamento</dt>
+                        <dd id="painel-data">—</dd>
+                    </div>
+
+                </dl>
+
+                <p class="individual-ajuda">
+                    A atualização dos dados cadastrais
+                    será disponibilizada posteriormente,
+                    mediante validação administrativa.
+                </p>
+
+            </section>
+
+            <!-- ALERTA DE SUSPENSÃO -->
+
+            <section
+                id="painel-suspensao"
+                class="individual-cartao individual-alerta"
+                hidden
+                aria-labelledby="titulo-suspensao"
+            >
+
+                <h2 id="titulo-suspensao">
+                    Credenciamento suspenso
+                </h2>
+
+                <p>
+                    Seu cadastro está temporariamente suspenso.
+                    As funcionalidades profissionais
+                    não estão disponíveis.
+                </p>
+
+                <div class="individual-alerta-dados">
+
+                    <p>
+                        <strong>Motivo:</strong>
+                        <span id="painel-motivo-suspensao">
+                            —
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Data da suspensão:</strong>
+                        <span id="painel-data-suspensao">
+                            —
+                        </span>
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- FUTURAS FUNCIONALIDADES -->
+
+            <section
+                id="painel-recursos"
+                class="individual-cartao"
+                hidden
+                aria-labelledby="titulo-recursos"
+            >
+
+                <h2 id="titulo-recursos">
+                    Rede profissional COJURIS
+                </h2>
+
+                <p>
+                    Seu credenciamento está aprovado.
+                    As funcionalidades de solicitações,
+                    serviços e documentos ainda
+                    estão em desenvolvimento.
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- RODAPÉ -->
+
+    <footer class="individual-rodape">
+
+        <div class="container">
+            COJURIS — Rede de Profissionais Parceiros
+        </div>
+
+    </footer>
+
+    <script
+        type="module"
+        src="../js/individual/painel.js"
+    ></script>
+
+</body>
+</html>

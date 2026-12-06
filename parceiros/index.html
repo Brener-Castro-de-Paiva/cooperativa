@@ -14,7 +14,7 @@
          - Identidade institucional
          - Navegação intuitiva
          - Responsividade
-         - Preparação para módulos futuros
+         - Integração com o módulo individual
          ================================================== -->
 
     <meta charset="UTF-8">
@@ -38,7 +38,7 @@
         Profissionais Parceiros | COJURIS
     </title>
 
-    <!-- Fontes -->
+    <!-- FONTES -->
 
     <link
         rel="preconnect"
@@ -56,7 +56,7 @@
         rel="stylesheet"
     >
 
-    <!-- Estilos modulares -->
+    <!-- ESTILOS MODULARES -->
 
     <link
         rel="stylesheet"
@@ -90,6 +90,8 @@
 
         <div class="container cabecalho-conteudo">
 
+            <!-- IDENTIDADE INSTITUCIONAL -->
+
             <a
                 class="marca"
                 href="./index.html"
@@ -107,13 +109,15 @@
 
                     <strong>COJURIS</strong>
 
-                    <small>Profissionais Parceiros</small>
+                    <small>
+                        Profissionais Parceiros
+                    </small>
 
                 </span>
 
             </a>
 
-            <!-- Menu mobile -->
+            <!-- MENU MOBILE -->
 
             <button
                 class="menu-alternar"
@@ -129,7 +133,7 @@
 
             </button>
 
-            <!-- Navegação -->
+            <!-- NAVEGAÇÃO -->
 
             <nav
                 class="navegacao"
@@ -150,6 +154,12 @@
 
                 <a href="#especialidades">
                     Especialidades
+                </a>
+
+                <!-- ACESSO AO MÓDULO INDIVIDUAL -->
+
+                <a href="./individual/acesso.html">
+                    Já sou parceiro — Entrar
                 </a>
 
                 <a
@@ -229,13 +239,17 @@
 
                 </div>
 
+                <!-- ELEMENTOS VISUAIS -->
+
                 <div
                     class="apresentacao-detalhe"
                     aria-hidden="true"
                 >
 
                     <span class="detalhe-circulo detalhe-um"></span>
+
                     <span class="detalhe-circulo detalhe-dois"></span>
+
                     <span class="detalhe-circulo detalhe-tres"></span>
 
                     <div class="detalhe-centro">
@@ -268,8 +282,10 @@
                     </p>
 
                     <h2 id="titulo-especialidades">
+
                         Diferentes especialidades.
                         Uma rede.
+
                     </h2>
 
                     <p>
@@ -285,34 +301,68 @@
                 <div class="especialidades-lista">
 
                     <div class="especialidade">
+
                         <span>01</span>
-                        <h3>Contabilidade e cálculos</h3>
-                        <p>Cálculos e análises financeiras.</p>
+
+                        <h3>
+                            Contabilidade e cálculos
+                        </h3>
+
+                        <p>
+                            Cálculos e análises financeiras.
+                        </p>
+
                     </div>
 
                     <div class="especialidade">
+
                         <span>02</span>
-                        <h3>Perícias</h3>
-                        <p>Laudos e assistência técnica.</p>
+
+                        <h3>
+                            Perícias
+                        </h3>
+
+                        <p>
+                            Laudos e assistência técnica.
+                        </p>
+
                     </div>
 
                     <div class="especialidade">
+
                         <span>03</span>
-                        <h3>Tecnologia</h3>
-                        <p>Sistemas e segurança digital.</p>
+
+                        <h3>
+                            Tecnologia
+                        </h3>
+
+                        <p>
+                            Sistemas e segurança digital.
+                        </p>
+
                     </div>
 
                     <div class="especialidade">
+
                         <span>04</span>
-                        <h3>Engenharia e avaliações</h3>
-                        <p>Vistorias e avaliações técnicas.</p>
+
+                        <h3>
+                            Engenharia e avaliações
+                        </h3>
+
+                        <p>
+                            Vistorias e avaliações técnicas.
+                        </p>
+
                     </div>
 
                 </div>
 
                 <p class="especialidades-observacao">
+
                     Outras especialidades poderão ser incluídas
                     conforme o desenvolvimento da rede.
+
                 </p>
 
             </div>
@@ -351,6 +401,8 @@
 
                 <ol class="etapas-lista">
 
+                    <!-- ETAPA 01 -->
+
                     <li>
 
                         <span class="etapa-numero">
@@ -359,7 +411,9 @@
 
                         <div>
 
-                            <h3>Cadastro</h3>
+                            <h3>
+                                Cadastro
+                            </h3>
 
                             <p>
                                 O profissional apresenta
@@ -370,6 +424,8 @@
 
                     </li>
 
+                    <!-- ETAPA 02 -->
+
                     <li>
 
                         <span class="etapa-numero">
@@ -378,7 +434,9 @@
 
                         <div>
 
-                            <h3>Análise</h3>
+                            <h3>
+                                Análise
+                            </h3>
 
                             <p>
                                 A administração avalia
@@ -389,6 +447,8 @@
 
                     </li>
 
+                    <!-- ETAPA 03 -->
+
                     <li>
 
                         <span class="etapa-numero">
@@ -397,7 +457,9 @@
 
                         <div>
 
-                            <h3>Oportunidades</h3>
+                            <h3>
+                                Oportunidades
+                            </h3>
 
                             <p>
                                 Profissionais credenciados
@@ -419,8 +481,9 @@
         <!-- ==================================================
              05 — CONVITE AO CREDENCIAMENTO
 
-             O formulário é acessado em cadastro.html.
-             As solicitações são analisadas pela administração.
+             Dois caminhos:
+             - Novo parceiro: solicitar credenciamento
+             - Parceiro cadastrado: acessar conta individual
              ================================================== -->
 
         <section
@@ -460,12 +523,28 @@
                     </strong>
 
                     <small>
+
                         Preencha seus dados profissionais.
                         A aprovação depende de análise.
+
                     </small>
 
-                    <a class="botao botao-primario" href="./cadastro.html">
+                    <!-- NOVO CREDENCIAMENTO -->
+
+                    <a
+                        class="botao botao-primario"
+                        href="./cadastro.html"
+                    >
                         Solicitar credenciamento
+                    </a>
+
+                    <!-- ACESSO À CONTA EXISTENTE -->
+
+                    <a
+                        class="botao botao-secundario"
+                        href="./individual/acesso.html"
+                    >
+                        Já sou cadastrado — Entrar
                     </a>
 
                 </div>
@@ -487,7 +566,9 @@
 
             <div class="rodape-identidade">
 
-                <strong>COJURIS</strong>
+                <strong>
+                    COJURIS
+                </strong>
 
                 <span>
                     Rede de Profissionais Parceiros
@@ -505,6 +586,10 @@
                     Portal do Cooperado
                 </a>
 
+                <a href="./individual/acesso.html">
+                    Área do Profissional
+                </a>
+
             </div>
 
         </div>
@@ -512,8 +597,10 @@
         <div class="container rodape-inferior">
 
             <small>
+
                 © 2026 COJURIS.
                 Todos os direitos reservados.
+
             </small>
 
         </div>
@@ -522,7 +609,7 @@
 
 
     <!-- ==================================================
-         07 — SCRIPT DA PÁGINA
+         07 — JAVASCRIPT DA PÁGINA
          ================================================== -->
 
     <script

@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#103747">
+
+    <title>Entrar | Profissionais Parceiros — COJURIS</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/componentes.css">
+    <link rel="stylesheet" href="../css/individual/painel.css">
+    <link rel="stylesheet" href="../css/individual/acesso.css">
+</head>
+
+<body class="individual-corpo">
+
+    <header class="cabecalho">
+        <div class="container cabecalho-conteudo individual-topo">
+
+            <a
+                href="../index.html"
+                class="marca"
+                aria-label="COJURIS — Portal de Parceiros"
+            >
+                <span class="marca-simbolo" aria-hidden="true">
+                    ◈
+                </span>
+
+                <span class="marca-identidade">
+                    <strong>COJURIS</strong>
+                    <small>Profissionais Parceiros</small>
+                </span>
+            </a>
+
+            <a class="individual-link" href="../index.html">
+                Voltar ao Portal de Parceiros
+            </a>
+
+        </div>
+    </header>
+
+    <main class="container individual-principal individual-acesso">
+
+        <section class="individual-introducao">
+
+            <p class="sobretitulo">
+                ÁREA RESTRITA
+            </p>
+
+            <h1>Entrar na minha conta</h1>
+
+            <p>
+                Acesse seus dados profissionais e acompanhe
+                a situação do seu credenciamento na COJURIS.
+            </p>
+
+        </section>
+
+        <section
+            class="individual-cartao acesso-cartao"
+            aria-labelledby="titulo-login"
+        >
+
+            <h2 id="titulo-login">
+                Acesso do profissional
+            </h2>
+
+            <p
+                id="acesso-mensagem"
+                class="individual-mensagem"
+                role="status"
+                aria-live="polite"
+            >
+                Verificando sua sessão...
+            </p>
+
+            <form id="form-login-parceiro" hidden>
+
+                <div class="individual-campo">
+
+                    <label for="login-email-parceiro">
+                        E-mail
+                    </label>
+
+                    <input
+                        id="login-email-parceiro"
+                        type="email"
+                        autocomplete="email"
+                        maxlength="254"
+                        placeholder="seuemail@exemplo.com"
+                        required
+                    >
+
+                </div>
+
+                <div class="individual-campo">
+
+                    <label for="login-senha-parceiro">
+                        Senha
+                    </label>
+
+                    <input
+                        id="login-senha-parceiro"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Sua senha"
+                        required
+                    >
+
+                </div>
+
+                <div class="individual-acoes">
+
+                    <button
+                        id="botao-entrar-parceiro"
+                        type="submit"
+                        class="botao botao-primario"
+                    >
+                        Entrar
+                    </button>
+
+                    <button
+                        id="botao-recuperar-senha"
+                        type="button"
+                        class="individual-botao-secundario"
+                    >
+                        Esqueci minha senha
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div class="acesso-informacoes">
+
+                <p>
+                    Ainda não possui cadastro profissional?
+                    <a href="../cadastro.html">
+                        Solicitar credenciamento
+                    </a>
+                </p>
+
+                <p>
+                    Se já utiliza o Portal do Cooperado,
+                    entre com a mesma conta.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="individual-rodape">
+        <div class="container">
+            COJURIS — Rede de Profissionais Parceiros
+        </div>
+    </footer>
+
+    <script
+        type="module"
+        src="../js/individual/acesso.js"
+    ></script>
+
+</body>
+</html>

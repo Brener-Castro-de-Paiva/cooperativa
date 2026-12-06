@@ -1,0 +1,113 @@
+
+/* ==========================================================
+   COJURIS — ACESSO DO PROFISSIONAL
+   Arquivo: parceiros/css/individual/acesso.css
+   Complementa painel.css
+   ========================================================== */
+
+.individual-acesso {
+    width: 100%;
+    max-width: 900px;
+}
+
+.acesso-cartao {
+    max-width: 600px;
+}
+
+.acesso-cartao h2 {
+    margin-bottom: 18px;
+}
+
+.individual-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-bottom: 19px;
+}
+
+.individual-campo label {
+    color: #183440;
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+.individual-campo input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+
+    border: 1px solid #d8e3e3;
+    border-radius: 7px;
+
+    background: #fff;
+    color: #183440;
+
+    font: inherit;
+    font-size: .9rem;
+}
+
+.individual-campo input:focus-visible {
+    border-color: #158d85;
+    outline: 2px solid rgba(21, 141, 133, .15);
+}
+
+.individual-campo input:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.individual-acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 22px;
+}
+
+.individual-acoes .botao {
+    min-height: 43px;
+}
+
+.individual-acoes button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.acesso-informacoes {
+    margin-top: 25px;
+    padding-top: 19px;
+    border-top: 1px solid #e6eeee;
+}
+
+.acesso-informacoes p {
+    color: #637982;
+    font-size: .81rem;
+    margin-bottom: 9px;
+}
+
+.acesso-informacoes a {
+    color: #0e706a;
+    font-weight: 700;
+}
+
+.acesso-informacoes a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 650px) {
+
+    .individual-acoes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .individual-acoes button {
+        width: 100%;
+    }
+
+    .acesso-cartao {
+        padding: 22px 18px;
+    }
+}
