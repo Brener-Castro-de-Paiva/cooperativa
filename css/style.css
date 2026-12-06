@@ -913,3 +913,61 @@ button {
         margin-top: 5px;
     }
 }
+
+/* ============================================================
+   COJURIS — CONTEÚDO PERMANENTEMENTE VISÍVEL
+
+   Objetivo:
+   - Eliminar efeitos de surgimento durante a rolagem.
+   - Exibir textos, seções e cartões imediatamente.
+   - Preservar hover, brilho e identidade visual.
+   ============================================================ */
+
+/* Neutraliza o antigo Scroll Reveal */
+
+.reveal,
+.reveal.active {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+    will-change: auto;
+}
+
+/* Seções sempre visíveis */
+
+.secao,
+.secao .container,
+.texto-conteudo,
+.secao-intro,
+.grid-atuacao,
+.chamada-associacao {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Cartões visíveis sem surgimento progressivo */
+
+.card-atuacao,
+.card-vantagem {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Mantém uma interação discreta ao passar o mouse */
+
+.card-atuacao:hover,
+.card-vantagem:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(9, 48, 62, 0.12);
+}
+
+/* Respeita preferências de acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+    .card-atuacao:hover,
+    .card-vantagem:hover {
+        transform: none;
+    }
+}

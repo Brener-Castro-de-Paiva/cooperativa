@@ -1,109 +1,304 @@
+
 /* ============================================================
-   COJURIS — SCRIPT.JS | Interatividade e Efeitos
+   COJURIS — SCRIPT.JS | INTERATIVIDADE E NAVEGAÇÃO
+
+   ARQUIVO: js/script.js
+
+   FUNCIONALIDADES:
+   01 — Menu mobile responsivo
+   02 — Acessibilidade do menu
+   03 — Cabeçalho com efeito glass
+   04 — Navegação suave entre seções
+   05 — Conteúdo permanentemente visível
+
+   ATUALIZAÇÃO:
+   Removido o efeito Scroll Reveal.
+
+   Textos, seções e cartões são apresentados
+   imediatamente, sem depender da rolagem.
+
    ============================================================ */
 
-document.addEventListener('DOMContentLoaded', () => {
+"use strict";
 
-    /* --------------------------------------------------------
-       1. MENU MOBILE (HAMBURGUER)
-       -------------------------------------------------------- */
-    const menuToggle = document.querySelector('.menu-toggle');
-    const menu = document.querySelector('.menu');
-    const menuLinks = document.querySelectorAll('.menu a');
+document.addEventListener("DOMContentLoaded", () => {
 
-    // Abre e fecha o menu ao clicar no botão hamburguer
+    // ========================================================
+    // 01 — ELEMENTOS PRINCIPAIS
+    // ========================================================
+
+    const menuToggle = document.querySelector(
+        ".menu-toggle"
+    );
+
+    const menu = document.querySelector(
+        ".menu"
+    );
+
+    const menuLinks = document.querySelectorAll(
+        ".menu a"
+    );
+
+    const header = document.querySelector(
+        ".topo"
+    );
+
+
+    // ========================================================
+    // 02 — MENU MOBILE
+    // ========================================================
+
     if (menuToggle && menu) {
-        menuToggle.addEventListener('click', () => {
-            menu.classList.toggle('active');
-            
-            // Acessibilidade: avisa leitores de tela se o menu está aberto
-            const isExpanded = menu.classList.contains('active');
-            menuToggle.setAttribute('aria-expanded', isExpanded);
+
+        // Estado inicial do menu.
+        menuToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        // Abre e fecha o menu.
+        menuToggle.addEventListener("click", () => {
+
+            menu.classList.toggle("active");
+
+            const aberto = menu.classList.contains(
+                "active"
+            );
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(aberto)
+            );
+
+            menuToggle.setAttribute(
+                "aria-label",
+                aberto
+                    ? "Fechar menu de navegação"
+                    : "Abrir menu de navegação"
+            );
+
         });
+
+
+        // ----------------------------------------------------
+        // Fecha o menu ao selecionar qualquer opção.
+        // ----------------------------------------------------
+
+        menuLinks.forEach(link => {
+
+            link.addEventListener("click", () => {
+
+                menu.classList.remove("active");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+                menuToggle.setAttribute(
+                    "aria-label",
+                    "Abrir menu de navegação"
+                );
+
+            });
+
+        });
+
+
+        // ----------------------------------------------------
+        // Fecha o menu pela tecla Escape.
+        // ----------------------------------------------------
+
+        document.addEventListener("keydown", evento => {
+
+            if (evento.key === "Escape") {
+
+                menu.classList.remove("active");
+
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+                menuToggle.setAttribute(
+                    "aria-label",
+                    "Abrir menu de navegação"
+                );
+            }
+
+        });
+
     }
 
-    // Fecha o menu automaticamente ao clicar em qualquer link dele
-    menuLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (menu.classList.contains('active')) {
-                menu.classList.remove('active');
-                menuToggle.setAttribute('aria-expanded', 'false');
+
+    // ========================================================
+    // 03 — CABEÇALHO COM EFEITO GLASS
+    //
+    // Preserva o comportamento original:
+    //
+    // - Transparente no início da página.
+    // - Fixo e com fundo claro após a rolagem.
+    // ========================================================
+
+    if (header) {
+
+        const atualizarCabecalho = () => {
+
+            if (window.scrollY > 50) {
+
+                header.classList.add("scrolled");
+
+            } else {
+
+                header.classList.remove("scrolled");
+
             }
-        });
+
+        };
+
+
+        // Verifica a posição atual ao carregar.
+        atualizarCabecalho();
+
+
+        // Atualiza o cabeçalho durante a rolagem.
+        window.addEventListener(
+            "scroll",
+            atualizarCabecalho,
+            { passive: true }
+        );
+
+    }
+
+
+    // ========================================================
+    // 04 — CONTEÚDO PERMANENTEMENTE VISÍVEL
+    //
+    // REMOVIDO:
+    //
+    // - IntersectionObserver
+    // - Adição da classe "reveal"
+    // - Espera para exibir cartões e seções
+    //
+    // As seções passam a ser apresentadas normalmente.
+    // ========================================================
+
+    // Limpa classes de revelação, caso tenham sido
+    // adicionadas por algum código anterior.
+
+    document.querySelectorAll(
+        ".reveal"
+    ).forEach(elemento => {
+
+        elemento.classList.remove(
+            "reveal",
+            "active"
+        );
+
     });
 
-    /* --------------------------------------------------------
-       2. HEADER STICKY (EFEITO GLASS AO ROLAR)
-       -------------------------------------------------------- */
-    const header = document.querySelector('.topo');
-    
-    const handleScroll = () => {
-        if (window.scrollY > 50) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
-    };
 
-    // Verifica ao carregar a página (caso o usuário dê F5 no meio dela)
-    handleScroll();
+    // ========================================================
+    // 05 — NAVEGAÇÃO SUAVE PARA LINKS INTERNOS
+    //
+    // Preserva os links:
+    //
+    // #inicio
+    // #sobre
+    // #vantagens
+    // #atuacao
+    // #contato
+    //
+    // O novo portal "parceiros/index.html" continua
+    // sendo aberto normalmente pelo navegador.
+    // ========================================================
 
-    // Verifica a cada movimento de scroll
-    window.addEventListener('scroll', handleScroll);
+    const movimentoReduzido = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
 
-    /* --------------------------------------------------------
-       3. SCROLL REVEAL (ANIMAÇÃO ELEGANTE DE ENTRADA)
-       -------------------------------------------------------- */
-    // Seleciona os elementos que queremos animar
-    const elementsToReveal = document.querySelectorAll('.secao, .card-atuacao, .card-vantagem, .chamada-associacao');
 
-    // Adiciona a classe inicial de animação (invisível e um pouco para baixo)
-    elementsToReveal.forEach(el => el.classList.add('reveal'));
+    document.querySelectorAll(
+        'a[href^="#"]'
+    ).forEach(anchor => {
 
-    // Configura o observador (dispara quando o elemento entra na tela)
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                // Adiciona a classe que faz o elemento aparecer
-                entry.target.classList.add('active');
-                // Para de observar o elemento (a animação só ocorre uma vez)
-                observer.unobserve(entry.target);
+        anchor.addEventListener("click", evento => {
+
+            const targetId = anchor.getAttribute(
+                "href"
+            );
+
+            if (
+                !targetId ||
+                targetId === "#"
+            ) {
+                return;
             }
-        });
-    }, {
-        root: null, // usa a viewport do navegador
-        threshold: 0.15, // dispara quando 15% do elemento estiver visível
-        rootMargin: "0px 0px -50px 0px" // dispara um pouquinho antes de encostar no fim
-    });
 
-    // Manda o observador vigiar cada elemento
-    elementsToReveal.forEach(el => revealObserver.observe(el));
 
-    /* --------------------------------------------------------
-       4. SCROLL SUAVE PARA LINKS INTERNOS (FALLBACK)
-       -------------------------------------------------------- */
-    // O CSS já tem scroll-behavior: smooth, mas o JS garante que funcione 
-    // em navegadores mais antigos e ajuste o offset do menu fixo.
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-            
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                e.preventDefault();
-                
-                // Pega a altura do header para não cobrir o título
-                const headerHeight = header.offsetHeight;
-                const elementPosition = targetElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.scrollY - headerHeight;
+            // Localiza o destino pelo ID.
+            const targetElement = document.getElementById(
+                targetId.slice(1)
+            );
 
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
+            if (!targetElement) {
+                return;
             }
+
+            evento.preventDefault();
+
+
+            // ------------------------------------------------
+            // Altura do cabeçalho.
+            // ------------------------------------------------
+
+            const headerHeight = header
+                ? header.offsetHeight
+                : 0;
+
+
+            // ------------------------------------------------
+            // Calcula a posição do destino.
+            // ------------------------------------------------
+
+            const elementPosition =
+                targetElement.getBoundingClientRect().top;
+
+            const offsetPosition =
+                elementPosition +
+                window.scrollY -
+                headerHeight -
+                12;
+
+
+            // ------------------------------------------------
+            // Realiza a rolagem.
+            // ------------------------------------------------
+
+            window.scrollTo({
+
+                top: Math.max(0, offsetPosition),
+
+                behavior: movimentoReduzido.matches
+                    ? "auto"
+                    : "smooth"
+
+            });
+
         });
+
     });
 
 });
+
+
+/* ============================================================
+   FIM — SCRIPT.JS / COJURIS
+
+   RESULTADO:
+   - Menu responsivo preservado.
+   - Cabeçalho institucional preservado.
+   - Navegação entre seções preservada.
+   - Scroll Reveal removido.
+   - Conteúdo sempre visível.
+   ============================================================ */
