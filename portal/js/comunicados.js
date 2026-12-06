@@ -267,6 +267,10 @@ async function consultarPerfil(usuario) {
 
     const dados = resultado.data();
 
+    if (dados.status === "suspenso") {
+        return "suspenso";
+    }
+
     if (dados.status === "rejeitado") {
 
         return "rejeitado";
