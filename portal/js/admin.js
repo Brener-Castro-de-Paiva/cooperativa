@@ -54,7 +54,8 @@ import {
     documentId,
     limit,
     startAfter,
-    getCountFromServer
+    getCountFromServer,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
 
@@ -581,7 +582,8 @@ function criarLinhaInteressado(dados) {
     const rotulos = {
         pendente: "Pendente",
         aprovado: "Aprovado",
-        rejeitado: "Rejeitado"
+        rejeitado: "Rejeitado",
+        suspenso: "Suspenso"
     };
     const situacao = criarElemento(
         "span", `admin-tabela-status status-${dados.status || "indefinido"}`,
@@ -641,6 +643,40 @@ function criarLinhaInteressado(dados) {
         rejeitar.addEventListener("click", () =>
             alterarStatus(dados.uid, "rejeitado", acoes));
         acoes.append(aprovar, rejeitar);
+    }
+
+    if (dados.status === "aprovado") {
+        const suspender = criarElemento("button", "btn-suspender", "Suspender cadastro");
+        suspender.type = "button";
+        suspender.addEventListener("click", () =>
+            alterarSuspensao(dados, false, acoes));
+        acoes.appendChild(suspender);
+    }
+
+    if (dados.status === "suspenso") {
+        const reativar = criarElemento("button", "btn-reativar", "Reativar cadastro");
+        reativar.type = "button";
+        reativar.addEventListener("click", () =>
+            alterarSuspensao(dados, true, acoes));
+        acoes.appendChild(reativar);
+        if (dados.suspensaoMotivo) {
+            identificacao.append(
+                informacao("Motivo da última suspensão", dados.suspensaoMotivo)
+            );
+        }
+    }
+
+    if (dados.status === "aprovado" || dados.status === "suspenso") {
+        const historico = criarElemento("div", "admin-historico");
+        const titulo = criarElemento("strong", "", "Histórico administrativo");
+        const listaHistorico = document.createElement("ul");
+        historico.append(titulo, listaHistorico);
+        identificacao.appendChild(historico);
+        botaoDetalhes.addEventListener("click", () => {
+            if (!detalhes.hidden) {
+                void exibirHistoricoCooperado(dados.uid, listaHistorico);
+            }
+        });
     }
 
     if (dados.status === "aprovado" && !verificado) {
@@ -734,6 +770,111 @@ async function alterarStatus(uid, novoStatus, acoes) {
         botoes.forEach((botao) => {
             botao.disabled = false;
         });
+    }
+}
+
+
+
+/* Suspensão reversível de cooperados.
+   O registro de decisão e a alteração de status são atômicos. */
+async function alterarSuspensao(dados, reativar, acoes) {
+    if (!acessoAutorizado || !administradorAtual || operacaoEmAndamento) return;
+    const anterior = reativar ? "suspenso" : "aprovado";
+    const proximo = reativar ? "aprovado" : "suspenso";
+    if (dados.status !== anterior) return;
+    if (dados.uid === administradorAtual.uid) {
+        definirMensagem("Não é permitido suspender ou reativar o próprio registro administrativo.");
+        return;
+    }
+
+    const resposta = window.prompt(
+        `Informe a justificativa para ${reativar ? "reativar" : "suspender"} o cadastro de ${dados.nome || "cooperado"} (10 a 500 caracteres):`
+    );
+    if (resposta === null) return;
+    const motivo = resposta.trim();
+    if (motivo.length < 10 || motivo.length > 500) {
+        definirMensagem("Informe uma justificativa de 10 a 500 caracteres.");
+        return;
+    }
+    if (!window.confirm(
+        `Confirma ${reativar ? "a reativação" : "a suspensão"} de ${dados.nome || "cooperado"}? O ato ficará registrado no histórico.`
+    )) return;
+
+    operacaoEmAndamento = true;
+    atualizarFerramentas();
+    const botoes = acoes.querySelectorAll("button");
+    botoes.forEach(botao => { botao.disabled = true; });
+    let sucesso = false;
+
+    try {
+        const referencia = doc(db, "interessados", dados.uid);
+        const historico = doc(collection(referencia, "historico"));
+        const lote = writeBatch(db);
+        const novosDados = {
+            status: proximo,
+            atualizadoEm: serverTimestamp(),
+            atualizadoPor: administradorAtual.uid
+        };
+        if (reativar) {
+            novosDados.reativadoEm = serverTimestamp();
+            novosDados.reativadoPor = administradorAtual.uid;
+        } else {
+            novosDados.suspensaoMotivo = motivo;
+            novosDados.suspensoEm = serverTimestamp();
+            novosDados.suspensoPor = administradorAtual.uid;
+        }
+        lote.update(referencia, novosDados);
+        lote.set(historico, {
+            statusAnterior: anterior,
+            statusNovo: proximo,
+            motivo,
+            administradorUid: administradorAtual.uid,
+            ocorridoEm: serverTimestamp()
+        });
+        await lote.commit();
+        sucesso = true;
+    } catch (erro) {
+        console.error("Falha na suspensão de cooperado:", erro.code || erro.message);
+        definirMensagem("Não foi possível registrar a decisão. Verifique as permissões do Firestore.");
+    } finally {
+        operacaoEmAndamento = false;
+        atualizarFerramentas();
+        botoes.forEach(botao => { botao.disabled = false; });
+    }
+
+    if (sucesso) {
+        await carregarInteressados({ atualizarTotais: true });
+        definirMensagem(reativar
+            ? "Cooperado reativado. Justificativa registrada no histórico."
+            : "Cooperado suspenso. O acesso à comunidade está bloqueado pelas regras do Firestore.");
+    }
+}
+
+async function exibirHistoricoCooperado(uid, lista) {
+    lista.replaceChildren();
+    lista.appendChild(criarElemento("li", "", "Consultando histórico..."));
+    try {
+        const resultado = await getDocs(collection(db, "interessados", uid, "historico"));
+        if (!lista.isConnected) return;
+        const eventos = resultado.docs.map(item => item.data()).sort((a, b) =>
+            (b.ocorridoEm?.toMillis?.() || 0) - (a.ocorridoEm?.toMillis?.() || 0)
+        );
+        lista.replaceChildren();
+        if (!eventos.length) {
+            lista.appendChild(criarElemento("li", "", "Nenhuma suspensão ou reativação registrada."));
+            return;
+        }
+        eventos.forEach(evento => {
+            const quando = evento.ocorridoEm?.toDate?.().toLocaleString("pt-BR") || "Data não disponível";
+            const ato = evento.statusNovo === "suspenso" ? "Suspensão" : "Reativação";
+            lista.appendChild(criarElemento("li", "",
+                `${quando} — ${ato}: ${evento.motivo || "Sem justificativa"}`));
+        });
+    } catch (erro) {
+        if (lista.isConnected) {
+            lista.replaceChildren();
+            lista.appendChild(criarElemento("li", "", "Histórico indisponível. Verifique as regras."));
+        }
     }
 }
 
