@@ -47,7 +47,14 @@ import {
     getDocs,
     updateDoc,
     deleteDoc,
-    serverTimestamp
+    serverTimestamp,
+    query,
+    where,
+    orderBy,
+    documentId,
+    limit,
+    startAfter,
+    getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
 
@@ -129,6 +136,18 @@ const paginaProxima = document.getElementById("admin-pagina-proxima");
 const paginaIndicador = document.getElementById("admin-pagina-atual");
 const paginaResumo = document.getElementById("admin-paginacao-resumo");
 
+// Cada posição guarda o último documento da página anterior.
+// A consulta seguinte continua pelo cursor, sem ler registros anteriores.
+let cursores = [null];
+let existeProximaPagina = false;
+let totalFiltrado = 0;
+let timerPesquisa = null;
+let versaoConsulta = 0;
+let pesquisaAplicada = "";
+let statusAplicado = "todos";
+let tamanhoAplicado = 20;
+
+
 
 // ============================================================
 // 04 — FUNÇÕES AUXILIARES
@@ -170,6 +189,8 @@ function atualizarFerramentas() {
     filtroStatus.disabled = !habilitar;
 
     selecionarTodos.disabled = !habilitar;
+    tamanhoPagina.disabled = !habilitar;
+    atualizarPaginacao();
 
     btnExcluir.disabled = (
         !habilitar ||
@@ -187,8 +208,10 @@ function bloquearPainel(texto) {
     administradorAtual = null;
 
     interessados = [];
-
-    selecionados.clear();
+    totalFiltrado = 0;
+    versaoConsulta++;
+    clearTimeout(timerPesquisa);
+    redefinirConsulta();
 
     lista.replaceChildren();
 
@@ -310,175 +333,139 @@ onAuthStateChanged(
 
 
 // ============================================================
-// 07 — CONSULTAR OS INTERESSADOS
+// 07 — PAGINAÇÃO REAL NO FIRESTORE
 //
-// A leitura utiliza a coleção existente:
-//
-// interessados/{uid}
-//
-// Nesta versão inicial carregamos a lista completa.
-//
-// Para milhares de participantes, implementaremos
-// paginação e consultas por filtros no Firestore.
+// A coleção não é carregada integralmente. Cada solicitação
+// recupera no máximo (tamanho da página + 1) documentos.
+// O documento adicional informa se existe a próxima página.
 // ============================================================
 
-async function carregarInteressados() {
+const colecaoInteressados = collection(db, "interessados");
 
-    if (!acessoAutorizado) return;
+function consultaBase() {
+    const restricoes = [];
+    if (statusAplicado !== "todos") {
+        restricoes.push(where("status", "==", statusAplicado));
+    }
+    const busca = pesquisaAplicada.trim();
 
-    definirMensagem("Carregando solicitações...");
+    if (busca.includes("@")) {
+        // Pesquisa exata por e-mail cadastrado.
+        restricoes.push(where("email", "==", busca));
+        restricoes.push(orderBy(documentId()));
+    } else if (busca) {
+        // Prefixo do nome, conforme grafia registrada.
+        restricoes.push(where("nome", ">=", busca));
+        restricoes.push(where("nome", "<=", busca + "\\uf8ff"));
+        restricoes.push(orderBy("nome"));
+        restricoes.push(orderBy(documentId()));
+    } else {
+        restricoes.push(orderBy(documentId()));
+    }
 
-    operacaoEmAndamento = true;
+    return query(colecaoInteressados, ...restricoes);
+}
 
-    atualizarFerramentas();
+async function contar(consulta) {
+    const resultado = await getCountFromServer(consulta);
+    return resultado.data().count;
+}
 
+// Contagens agregadas: não baixam os documentos individuais.
+async function atualizarIndicadores() {
     try {
-
-        const resultado = await getDocs(
-            collection(db, "interessados")
-        );
-
-        interessados = resultado.docs.map((documento) => {
-
-            return {
-                uid: documento.id,
-                ...documento.data()
-            };
-        });
-
-
-        // Ordenar alfabeticamente por nome.
-
-        interessados.sort((a, b) => {
-
-            return String(a.nome || "").localeCompare(
-                String(b.nome || ""),
-                "pt-BR"
-            );
-        });
-
-
-        // Uma nova consulta limpa a seleção anterior.
-
-        selecionados.clear();
-        paginaAtual = 1;
-
-        atualizarIndicadores();
-
-        renderizarInteressados();
-
-        definirMensagem(
-            `${interessados.length} cadastro(s) consultado(s).`
-        );
-
+        const [total, pendentes, aprovados, verificados] = await Promise.all([
+            contar(colecaoInteressados),
+            contar(query(colecaoInteressados, where("status", "==", "pendente"))),
+            contar(query(colecaoInteressados, where("status", "==", "aprovado"))),
+            contar(query(colecaoInteressados,
+                where("verificacaoProfissional", "==", "verificada")))
+        ]);
+        if (!acessoAutorizado) return;
+        definirTexto("total-interessados", total);
+        definirTexto("total-pendentes", pendentes);
+        definirTexto("total-aprovados", aprovados);
+        definirTexto("total-verificados", verificados);
     } catch (erro) {
-
-        console.error(
-            "Erro ao consultar interessados:",
-            erro.code || erro.message
-        );
-
-        interessados = [];
-
-        selecionados.clear();
-
-        atualizarIndicadores();
-
-        lista.replaceChildren();
-
-        definirMensagem(
-            "Não foi possível consultar os interessados."
-        );
-
-    } finally {
-
-        operacaoEmAndamento = false;
-
-        atualizarFerramentas();
+        console.error("Falha nas contagens administrativas:", erro.code || erro.message);
+        // Nunca apresentar o tamanho da página como se fosse o total geral.
+        ["total-interessados", "total-pendentes",
+         "total-aprovados", "total-verificados"].forEach(id => definirTexto(id, "—"));
     }
 }
 
-
-// ============================================================
-// 08 — INDICADORES ADMINISTRATIVOS
-// ============================================================
-
-function atualizarIndicadores() {
-
-    const pendentes = interessados.filter(
-        (item) => item.status === "pendente"
-    ).length;
-
-    const aprovados = interessados.filter(
-        (item) => item.status === "aprovado"
-    ).length;
-
-    const verificados = interessados.filter(
-        (item) =>
-            item.verificacaoProfissional === "verificada"
-    ).length;
-
-
-    definirTexto(
-        "total-interessados",
-        interessados.length
-    );
-
-    definirTexto(
-        "total-pendentes",
-        pendentes
-    );
-
-    definirTexto(
-        "total-aprovados",
-        aprovados
-    );
-
-    definirTexto(
-        "total-verificados",
-        verificados
-    );
+function redefinirConsulta() {
+    paginaAtual = 1;
+    cursores = [null];
+    existeProximaPagina = false;
+    selecionados.clear();
 }
 
+async function carregarInteressados({ redefinir = true, atualizarTotais = true } = {}) {
+    if (!acessoAutorizado || operacaoEmAndamento) return;
+    if (redefinir) {
+        pesquisaAplicada = campoPesquisa.value.trim();
+        statusAplicado = filtroStatus.value;
+        tamanhoAplicado = Number(tamanhoPagina.value) || 20;
+        redefinirConsulta();
+    }
 
-// ============================================================
-// 09 — PESQUISA E FILTRAGEM
-//
-// Os filtros são aplicados somente aos registros
-// carregados na memória.
-// ============================================================
+    const numeroConsulta = ++versaoConsulta;
+    const usuarioConsulta = administradorAtual?.uid;
+    definirMensagem("Consultando cadastros no Firestore...");
+    operacaoEmAndamento = true;
+    atualizarFerramentas();
 
-function obterInteressadosVisiveis() {
+    try {
+        const base = consultaBase();
+        const cursor = cursores[paginaAtual - 1] || null;
+        const restricoes = [limit(tamanhoAplicado + 1)];
+        if (cursor) restricoes.unshift(startAfter(cursor));
 
-    const pesquisa = campoPesquisa.value
-        .trim()
-        .toLocaleLowerCase("pt-BR");
+        const [resultado, total] = await Promise.all([
+            getDocs(query(base, ...restricoes)),
+            contar(base)
+        ]);
 
-    const situacao = filtroStatus.value;
+        if (numeroConsulta !== versaoConsulta ||
+            !acessoAutorizado ||
+            administradorAtual?.uid !== usuarioConsulta) return;
 
-    return interessados.filter((item) => {
+        totalFiltrado = total;
+        existeProximaPagina = resultado.docs.length > tamanhoAplicado;
+        const documentosPagina = resultado.docs.slice(0, tamanhoAplicado);
+        interessados = documentosPagina.map(documento => ({
+            ...documento.data(),
+            uid: documento.id
+        }));
 
-        const nome = String(item.nome || "")
-            .toLocaleLowerCase("pt-BR");
+        // O cursor aponta para o último documento EXIBIDO.
+        // A consulta de página seguinte inclui somente documentos posteriores.
+        if (existeProximaPagina && documentosPagina.length) {
+            cursores[paginaAtual] = documentosPagina[documentosPagina.length - 1];
+        } else {
+            cursores.length = paginaAtual;
+        }
 
-        const email = String(item.email || "")
-            .toLocaleLowerCase("pt-BR");
-
-        const correspondePesquisa = (
-            nome.includes(pesquisa) ||
-            email.includes(pesquisa)
-        );
-
-        const correspondeStatus = (
-            situacao === "todos" ||
-            item.status === situacao
-        );
-
-        return (
-            correspondePesquisa &&
-            correspondeStatus
-        );
-    });
+        selecionados.clear();
+        renderizarInteressados();
+        definirMensagem(`${interessados.length} cadastro(s) exibido(s) nesta página.`);
+        if (atualizarTotais) void atualizarIndicadores();
+    } catch (erro) {
+        console.error("Erro na paginação dos interessados:", erro.code || erro.message);
+        interessados = [];
+        totalFiltrado = 0;
+        existeProximaPagina = false;
+        selecionados.clear();
+        renderizarInteressados();
+        definirMensagem(erro.code === "failed-precondition"
+            ? "A consulta requer um índice do Firestore. Verifique os índices publicados."
+            : "Não foi possível consultar os interessados.");
+    } finally {
+        operacaoEmAndamento = false;
+        atualizarFerramentas();
+        atualizarPaginacao();
+    }
 }
 
 
@@ -509,36 +496,30 @@ function criarElemento(tag, classe, texto) {
 
 
 // ============================================================
-// 11 — LISTA TABULAR E PAGINAÇÃO VISUAL
+// 11 — TABELA E CURSORES DE NAVEGAÇÃO
 // ============================================================
 
-function obterPaginaVisivel() {
-    const filtrados = obterInteressadosVisiveis();
-    const quantidade = Number(tamanhoPagina.value) || 20;
-    const paginas = Math.max(1, Math.ceil(filtrados.length / quantidade));
-    paginaAtual = Math.max(1, Math.min(paginaAtual, paginas));
-    const inicio = (paginaAtual - 1) * quantidade;
-    return { registros: filtrados.slice(inicio, inicio + quantidade),
-             inicio, total: filtrados.length, paginas };
-}
-
-function atualizarPaginacao(resultado) {
-    const { inicio, registros, total, paginas } = resultado;
-    paginaResumo.textContent = total
-        ? `${inicio + 1}–${inicio + registros.length} de ${total} cadastros`
+function atualizarPaginacao() {
+    const paginas = Math.max(1, Math.ceil(totalFiltrado / tamanhoAplicado));
+    const primeiro = totalFiltrado ? (paginaAtual - 1) * tamanhoAplicado + 1 : 0;
+    const ultimo = totalFiltrado
+        ? Math.min(primeiro + interessados.length - 1, totalFiltrado)
+        : 0;
+    paginaResumo.textContent = totalFiltrado
+        ? `${primeiro}–${ultimo} de ${totalFiltrado} cadastros`
         : "Nenhum cadastro encontrado";
     paginaIndicador.textContent = `${paginaAtual} de ${paginas}`;
-    paginaAnterior.disabled = !acessoAutorizado || paginaAtual <= 1;
-    paginaProxima.disabled = !acessoAutorizado || paginaAtual >= paginas;
+    paginaAnterior.disabled = !acessoAutorizado || operacaoEmAndamento ||
+        paginaAtual <= 1;
+    paginaProxima.disabled = !acessoAutorizado || operacaoEmAndamento ||
+        !existeProximaPagina;
 }
 
 function renderizarInteressados() {
     lista.replaceChildren();
-
-    const resultado = obterPaginaVisivel();
     const fragmento = document.createDocumentFragment();
 
-    if (resultado.registros.length === 0) {
+    if (!interessados.length) {
         const linha = document.createElement("tr");
         const celula = criarElemento("td", "admin-tabela-vazio",
             "Nenhum interessado encontrado.");
@@ -546,13 +527,13 @@ function renderizarInteressados() {
         linha.appendChild(celula);
         fragmento.appendChild(linha);
     } else {
-        resultado.registros.forEach(dados => {
+        interessados.forEach(dados => {
             const [linha, detalhes] = criarLinhaInteressado(dados);
             fragmento.append(linha, detalhes);
         });
     }
     lista.appendChild(fragmento);
-    atualizarPaginacao(resultado);
+    atualizarPaginacao();
     atualizarSelecao();
     atualizarFerramentas();
 }
@@ -728,7 +709,7 @@ async function alterarStatus(uid, novoStatus, acoes) {
 
         operacaoEmAndamento = false;
 
-        await carregarInteressados();
+        await carregarInteressados({ atualizarTotais: true });
 
     } catch (erro) {
 
@@ -820,7 +801,7 @@ async function confirmarVerificacao(uid, nome, acoes) {
 
         operacaoEmAndamento = false;
 
-        await carregarInteressados();
+        await carregarInteressados({ atualizarTotais: true });
 
         definirMensagem(
             "Verificação profissional registrada com sucesso."
@@ -865,7 +846,7 @@ function atualizarSelecao() {
             : `${quantidade} registros selecionados`;
 
 
-    const visiveis = obterPaginaVisivel().registros;
+    const visiveis = interessados;
 
     const idsVisiveis = visiveis.map(
         (item) => item.uid
@@ -901,7 +882,7 @@ selecionarTodos.addEventListener("change", () => {
         return;
     }
 
-    const visiveis = obterPaginaVisivel().registros;
+    const visiveis = interessados;
 
     visiveis.forEach((item) => {
 
@@ -1014,7 +995,7 @@ async function excluirRegistroSelecionado() {
 
         operacaoEmAndamento = false;
 
-        await carregarInteressados();
+        await carregarInteressados({ atualizarTotais: true });
 
         definirMensagem(
             "Registro excluído do Firestore. " +
@@ -1046,44 +1027,36 @@ async function excluirRegistroSelecionado() {
 // 17 — EVENTOS DA INTERFACE
 // ============================================================
 
-// Navegação e tamanho da página exibida.
-paginaAnterior.addEventListener("click", () => {
-    if (!acessoAutorizado || paginaAtual <= 1) return;
+// Navegação remota: cada página executa uma consulta limitada.
+paginaAnterior.addEventListener("click", async () => {
+    if (!acessoAutorizado || operacaoEmAndamento || paginaAtual <= 1) return;
     paginaAtual--;
-    renderizarInteressados();
+    await carregarInteressados({ redefinir: false, atualizarTotais: false });
 });
-paginaProxima.addEventListener("click", () => {
-    if (!acessoAutorizado) return;
+paginaProxima.addEventListener("click", async () => {
+    if (!acessoAutorizado || operacaoEmAndamento || !existeProximaPagina) return;
     paginaAtual++;
-    renderizarInteressados();
+    await carregarInteressados({ redefinir: false, atualizarTotais: false });
 });
 tamanhoPagina.addEventListener("change", () => {
-    paginaAtual = 1;
-    selecionados.clear();
-    renderizarInteressados();
+    if (!acessoAutorizado || operacaoEmAndamento) return;
+    void carregarInteressados();
 });
 
-// Pesquisar sem consultar o Firestore novamente.
-
+// Debounce reduz consultas a cada tecla; a pesquisa cobre toda a coleção.
 campoPesquisa.addEventListener("input", () => {
-
     if (!acessoAutorizado) return;
-
-    paginaAtual = 1;
-    selecionados.clear();
-    renderizarInteressados();
+    clearTimeout(timerPesquisa);
+    timerPesquisa = setTimeout(() => {
+        if (operacaoEmAndamento) return;
+        void carregarInteressados({ atualizarTotais: false });
+    }, 450);
 });
-
-
-// Alterar o filtro por situação cadastral.
 
 filtroStatus.addEventListener("change", () => {
-
-    if (!acessoAutorizado) return;
-
-    paginaAtual = 1;
-    selecionados.clear();
-    renderizarInteressados();
+    if (!acessoAutorizado || operacaoEmAndamento) return;
+    clearTimeout(timerPesquisa);
+    void carregarInteressados({ atualizarTotais: false });
 });
 
 
