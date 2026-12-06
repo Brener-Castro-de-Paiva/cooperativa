@@ -1846,11 +1846,90 @@ service cloud.firestore {
           && request.resource.data.atualizadoPor == request.auth.uid;
       }
 
-      allow update: if decisaoCredenciamentoValida();
+      // Suspensão de cadastro aprovado e reativação de suspenso.
+      // Somente campos controlados e hora/UID do próprio administrador.
+      function suspensaoValida() {
+        return administrador()
+          && resource.data.status == 'aprovado'
+          && request.resource.data.status == 'suspenso'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'atualizadoEm', 'atualizadoPor',
+            'suspensaoMotivo', 'suspensoEm', 'suspensoPor'
+          ])
+          && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+            'status', 'atualizadoEm', 'atualizadoPor',
+            'suspensaoMotivo', 'suspensoEm', 'suspensoPor'
+          ])
+          && request.resource.data.suspensaoMotivo is string
+          && request.resource.data.suspensaoMotivo.size() >= 10
+          && request.resource.data.suspensaoMotivo.size() <= 500
+          && request.resource.data.suspensoEm == request.time
+          && request.resource.data.suspensoPor == request.auth.uid
+          && request.resource.data.atualizadoEm == request.time
+          && request.resource.data.atualizadoPor == request.auth.uid;
+      }
+
+      function reativacaoValida() {
+        return administrador()
+          && resource.data.status == 'suspenso'
+          && request.resource.data.status == 'aprovado'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'atualizadoEm', 'atualizadoPor',
+            'reativadoEm', 'reativadoPor'
+          ])
+          && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+            'status', 'atualizadoEm', 'atualizadoPor',
+            'reativadoEm', 'reativadoPor'
+          ])
+          && request.resource.data.reativadoEm == request.time
+          && request.resource.data.reativadoPor == request.auth.uid
+          && request.resource.data.atualizadoEm == request.time
+          && request.resource.data.atualizadoPor == request.auth.uid;
+      }
+
+      allow update: if decisaoCredenciamentoValida()
+        || suspensaoValida()
+        || reativacaoValida();
 
       // Exclusão individual confirmada na interface.
       // Não afeta contas de autenticação nem outras coleções.
       allow delete: if administrador();
+
+      // Histórico de suspensões e reativações (registros imutáveis).
+      match /historico/{eventoId} {
+        allow get, list: if administrador();
+        allow update, delete: if false;
+        allow create: if administrador()
+          && exists(/databases/$(database)/documents/parceiros_credenciamentos/$(credenciamentoId))
+          && request.resource.data.keys().hasAll([
+            'statusAnterior', 'statusNovo', 'motivo',
+            'administradorUid', 'ocorridoEm'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'statusAnterior', 'statusNovo', 'motivo',
+            'administradorUid', 'ocorridoEm'
+          ])
+          && request.resource.data.administradorUid == request.auth.uid
+          && request.resource.data.ocorridoEm == request.time
+          && request.resource.data.motivo is string
+          && request.resource.data.motivo.size() >= 10
+          && request.resource.data.motivo.size() <= 500
+          && (
+            (request.resource.data.statusAnterior == 'aprovado'
+             && request.resource.data.statusNovo == 'suspenso')
+            ||
+            (request.resource.data.statusAnterior == 'suspenso'
+             && request.resource.data.statusNovo == 'aprovado')
+          )
+          && get(/databases/$(database)/documents/parceiros_credenciamentos/$(credenciamentoId)).data.status
+             == request.resource.data.statusAnterior
+          && getAfter(/databases/$(database)/documents/parceiros_credenciamentos/$(credenciamentoId)).data.status
+             == request.resource.data.statusNovo
+          && getAfter(/databases/$(database)/documents/parceiros_credenciamentos/$(credenciamentoId)).data.atualizadoPor
+             == request.auth.uid
+          && getAfter(/databases/$(database)/documents/parceiros_credenciamentos/$(credenciamentoId)).data.atualizadoEm
+             == request.time;
+      }
     }
 
 
