@@ -21,10 +21,23 @@ import {
     getDoc
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
+import {
+    exigeSegundoFator,
+    resolverDesafioTotp,
+    mensagemErroMfa
+} from "../../../portal/js/recursos/desafio-totp.js";
+
 export { auth, db, onAuthStateChanged };
 
-export function entrar(email, senha) {
-    return signInWithEmailAndPassword(auth, email.trim(), senha);
+// Login com e-mail e senha. Se a conta tiver o Google
+// Authenticator ativado, pede o código antes de concluir.
+export async function entrar(email, senha) {
+    try {
+        return await signInWithEmailAndPassword(auth, email.trim(), senha);
+    } catch (erro) {
+        if (!exigeSegundoFator(erro)) throw erro;
+        return resolverDesafioTotp(auth, erro);
+    }
 }
 
 export function recuperarSenha(email) {
@@ -46,6 +59,9 @@ export function consultarCredenciamento(uid) {
 }
 
 export function mensagemErro(erro) {
+    const textoMfa = mensagemErroMfa(erro);
+    if (textoMfa) return textoMfa;
+
     switch (erro?.code) {
         case "auth/invalid-credential":
         case "auth/wrong-password":

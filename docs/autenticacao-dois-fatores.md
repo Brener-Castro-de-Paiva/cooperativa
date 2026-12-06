@@ -1,48 +1,68 @@
 # Verificação em duas etapas (Google Authenticator)
 
-O Portal do Cooperado aceita um código de 6 dígitos do **Google Authenticator**
-(ou de qualquer app TOTP: Microsoft Authenticator, Authy, 1Password…) como
-segundo fator no login.
+Todos os fluxos de login da COJURIS aceitam um código de 6 dígitos do
+**Google Authenticator** como segundo fator. Também funcionam outros apps TOTP,
+como Microsoft Authenticator, Authy e 1Password.
 
-O recurso usa o **TOTP nativo do Firebase Authentication**. O segredo é gerado
-e o código é conferido pelo próprio Firebase, nos servidores do Google: nada é
-salvo no Firestore nem no navegador, e o login só termina depois que o código
-for validado.
+O recurso usa o **TOTP nativo do Firebase Authentication (Identity Platform)**:
 
-## Como funciona para o usuário
+- o segredo é gerado pelo Firebase e mostrado **uma única vez**, em QR code ou chave, ao próprio usuário;
+- o código é conferido pelos servidores do Google;
+- nada é gravado no Firestore, no `localStorage` ou no repositório;
+- o login só termina depois da validação do código.
 
-1. **Ativar:** Painel → aba *Perfil* → **Verificação em duas etapas**
-   (administradores: botão no topo do painel administrativo).
-   Confirma a senha → lê o QR code no Google Authenticator (ou toca no link,
-   se estiver no celular, ou digita a chave) → informa o código → pronto.
-2. **Entrar:** e-mail e senha → tela *Verificação em duas etapas* → código do app.
-3. **Desativar:** mesma página, com senha + código atual.
+A verificação é **opcional por usuário**: quem não ativar continua entrando só com a senha.
 
-A verificação é **opcional**: quem não ativar continua entrando só com a senha.
+---
 
-## Ativação no Firebase (uma única vez, pelo responsável pelo projeto)
+## 1. Fluxos cobertos
 
-Sem estes passos o botão de ativação mostra *"ainda não foi habilitada no sistema"*.
+Os três portais usam o mesmo projeto Firebase (`cojuris`). Por isso, uma conta
+com o autenticador ativado precisa conseguir informar o código em todos eles.
 
-1. **Atualize para Identity Platform**
-   Console do Firebase → *Authentication* → *Settings* → **Upgrade to Firebase
-   Authentication with Identity Platform**. Esse upgrade é requisito do Google
-   para usar TOTP. Ele tem uma cota gratuita, mas confira os preços atuais antes.
-2. **Habilite o TOTP** com o script do repositório:
+| Fluxo | Arquivo | Comportamento com 2FA |
+| --- | --- | --- |
+| Login do Portal do Cooperado (cooperados e administradores) | `portal/js/cadastro.js` | Etapa `#mfa-box` na própria página |
+| Login do Portal Individual dos Parceiros | `parceiros/js/core/auth.js` → `entrar()` | Janela de código (`desafio-totp.js`) |
+| "Entrar" no credenciamento de parceiros | `parceiros/js/paginas/cadastro.js` | Janela de código (`desafio-totp.js`) |
+| Módulo legado `portal/js/auth.js` (sem uso atual) | `entrar()` | Janela de código, para não quebrar se for reutilizado |
+| Páginas com sessão já aberta (painel, admin, comunidade, mural, comunicados, notificações, administração de parceiros) | `onAuthStateChanged` | Sem mudança: a sessão só existe depois do 2º fator |
+| Recuperação de senha | `sendPasswordResetEmail` | Sem mudança: depois da nova senha, o código continua sendo pedido |
+| Criação de conta | `createUserWithEmailAndPassword` | Sem mudança: conta nova não tem 2FA |
+
+Contas **sem** 2FA seguem exatamente o fluxo anterior. O novo código só age
+quando o Firebase devolve `auth/multi-factor-auth-required`. Qualquer outro erro
+é repassado como antes.
+
+## 2. Desafio MFA em cada operação
+
+| Operação | Como o desafio é tratado |
+| --- | --- |
+| **Login** | `getMultiFactorResolver` → `assertionForSignIn` → `resolveSignIn`. Um código inválido pode ser corrigido na mesma tela. Se a sessão expirar, o usuário volta à senha. "Cancelar" encerra a tentativa. |
+| **Ativação** | Reautenticação com senha (o Firebase exige login recente) → `generateSecret` → QR/chave → `assertionForEnrollment` → `enroll`. E-mail não verificado (`auth/unverified-email`) mostra o botão de envio da confirmação. TOTP desabilitado no projeto mostra uma mensagem específica. |
+| **Desativação** | Exige **senha e código atual**: a reautenticação de uma conta com 2FA dispara o desafio. Depois `unenroll`. Se o Firebase encerrar a sessão (`auth/user-token-expired`), o usuário volta ao login. |
+| **Recuperação (perda do celular)** | Feita pela administração, depois de confirmar a identidade do titular (seção 6). |
+
+## 3. Habilitar no Firebase (uma vez por projeto)
+
+Sem estes passos, o botão de ativação mostra *"ainda não foi habilitada no sistema"*.
+O restante do portal funciona normalmente.
+
+1. **Upgrade para Identity Platform:** Console → *Authentication* → *Settings* →
+   **Upgrade to Firebase Authentication with Identity Platform**. O upgrade é
+   requisito do Google para TOTP. Há uma cota gratuita, mas confira os preços atuais.
+2. **Habilitar o TOTP:**
 
    ```bash
-   cd scripts/ativar-autenticador
+   cd scripts/autenticador-2fa
    npm install
-   # Chave em: Configurações do projeto → Contas de serviço → Gerar nova chave privada
-   export GOOGLE_APPLICATION_CREDENTIALS=/caminho/para/chave.json
+   export GOOGLE_APPLICATION_CREDENTIALS=/caminho/fora/do/repositorio/chave.json
+   export FIREBASE_PROJECT_ID=cojuris        # ou o projeto de homologação
    npm run ativar
-   npm run status   # confere a configuração
+   npm run status
    ```
 
-   Não coloque a chave da conta de serviço no repositório (o `.gitignore` da pasta
-   já bloqueia os nomes comuns). Apague-a ou guarde-a em lugar seguro depois.
-
-   Alternativa sem Node (Cloud Shell / gcloud):
+   Alternativa sem Node (Cloud Shell):
 
    ```bash
    curl -X PATCH "https://identitytoolkit.googleapis.com/admin/v2/projects/cojuris/config?updateMask=mfa" \
@@ -52,35 +72,140 @@ Sem estes passos o botão de ativação mostra *"ainda não foi habilitada no si
      -d '{"mfa":{"providerConfigs":[{"state":"ENABLED","totpProviderConfig":{"adjacentIntervals":2}}]}}'
    ```
 
-3. **E-mail confirmado:** o Firebase só deixa ativar o segundo fator em contas
-   com e-mail verificado. Se não estiver, a página de segurança mostra o botão
-   **Enviar e-mail de confirmação**.
+   `adjacentIntervals: 2` aceita códigos de até cerca de 60 s antes ou depois,
+   para cobrir pequenas diferenças de relógio.
 
-## Arquivos
+## 4. Segurança das operações administrativas
+
+Hoje o 2FA é **opcional também para administradores**. As regras do Firestore
+**não foram alteradas** neste PR, para preservar o funcionamento atual.
+
+**Proposta, para um PR separado** depois que todos os administradores ativarem
+o autenticador: exigir o segundo fator no servidor. Em `firestore.rules`, dentro
+de `administrador()`:
+
+```
+function administrador() {
+  return autenticado()
+    && request.auth.token.firebase.sign_in_second_factor == 'totp'   // ← novo
+    && exists(/databases/$(database)/documents/administradores/$(request.auth.uid))
+    && get(/databases/$(database)/documents/administradores/$(request.auth.uid)).data.ativo == true;
+}
+```
+
+Cuidados antes de publicar a regra:
+
+- Verifique que **todos** os documentos `administradores/{uid}` com `ativo == true`
+  pertencem a contas com TOTP ativo. Quem entrar só com a senha perde as permissões
+  administrativas. O cadastro de cooperado não é afetado.
+- Teste a regra antes no Emulator ou em homologação. O teste precisa cobrir as
+  operações de aprovação, verificação, suspensão e exclusão, os comunicados, a moderação
+  e a administração de parceiros.
+- Faça a publicação junto com um aviso aos administradores.
+
+Observação: a página `admin.html` também pode exibir um alerta para administradores
+sem 2FA. Isso fica de fora deste PR, por ser só visual e não uma barreira de segurança.
+
+## 5. Segredos e credenciais
+
+- **Nenhuma chave privada, segredo TOTP ou credencial** está no repositório. A varredura
+  usada neste PR procurou chaves PEM, `private_key`, `client_email`,
+  `service_account`, URIs `otpauth` com segredo, AWS e Stripe.
+- O segredo TOTP existe apenas no Firebase e no app do usuário. No navegador,
+  ele fica em memória só durante a ativação.
+- A chave da conta de serviço usada pelos scripts deve ficar **fora** do repositório.
+  O `.gitignore` da raiz e o de `scripts/autenticador-2fa/` bloqueiam os nomes comuns.
+  O arquivo antigo `gitignore`, sem o ponto, não tinha efeito no Git.
+- `apiKey` em `portal/js/firebase-config.js` **não é segredo**: é o identificador
+  público do app web do Firebase. Mesmo assim, recomenda-se restringi-la por
+  *HTTP referrer* no Google Cloud Console (APIs e serviços → Credenciais).
+- A biblioteca do QR code vem de versão fixa no jsDelivr, com integridade SRI (`sha384`).
+
+## 6. Recuperação de acesso (perda ou troca do celular)
+
+O Firebase **não oferece códigos de backup** para TOTP. A recuperação é feita pela
+administração.
+
+**Antes de perder o celular (orientação aos usuários):** ao ativar, guarde a chave
+de configuração em local seguro (gerenciador de senhas). Ou use a exportação de
+contas do Google Authenticator ao trocar de aparelho.
+
+**Procedimento quando o titular perdeu o acesso:**
+
+1. **Pedido:** o titular solicita pelo canal oficial da COJURIS, a partir do
+   e-mail cadastrado.
+2. **Confirmação de identidade,** por pelo menos dois destes meios:
+   - resposta enviada do e-mail cadastrado;
+   - dados do cadastro (nome completo, OAB, data aproximada do cadastro);
+   - videochamada ou contato telefônico já registrado.
+
+   **Nunca** remova o fator só com base em mensagem de terceiros ou de outro e-mail.
+3. **Remoção do fator** por um responsável com acesso ao projeto:
+
+   ```bash
+   cd scripts/autenticador-2fa
+   export GOOGLE_APPLICATION_CREDENTIALS=/caminho/fora/do/repositorio/chave.json
+   npm run remover -- titular@gmail.com              # simulação: mostra os fatores
+   npm run remover -- titular@gmail.com --confirmar  # remove e encerra sessões
+   ```
+
+   Também é possível pelo Console do Firebase (*Authentication → Users →* conta
+   → remover autenticação multifator).
+4. **Registro:** anote a data, quem pediu, como a identidade foi confirmada e
+   quem executou.
+5. **Reativação:** o titular entra só com a senha e ativa novamente em *Segurança
+   da conta*. O segredo antigo deixa de valer.
+
+**Administradores:** mantenha pelo menos **dois** administradores com acesso ao
+Console do Firebase. Assim, um pode recuperar o outro.
+
+## 7. Testes
+
+### 7.1 Teste de interface automatizado (sem rede)
+
+`tests/e2e-2fa/testar.py` abre as páginas reais num navegador, com o Firebase
+simulado (`tests/e2e-2fa/mocks/`). Cobre ativação, desativação, login do Cooperado,
+login do Portal dos Parceiros e "Entrar" do credenciamento.
+
+```bash
+pip install playwright && python -m playwright install chromium
+python tests/e2e-2fa/testar.py
+```
+
+### 7.2 Integração com Firebase real (homologação, antes de produção)
+
+Recomenda-se um **projeto Firebase separado** (ex.: `cojuris-homolog`), com as mesmas
+regras. Aponte `portal/js/firebase-config.js` para ele **somente na cópia local de
+teste**. Isso não deve ser commitado.
+
+| # | Cenário | Resultado esperado |
+| --- | --- | --- |
+| 1 | Upgrade para Identity Platform + `npm run ativar` + `npm run status` | `multiFactorConfig` com TOTP `ENABLED` |
+| 2 | Conta **sem** 2FA entra no Cooperado, Admin, Parceiros e credenciamento | Igual a hoje, nenhuma tela nova |
+| 3 | Ativar com e-mail **não verificado** | Mensagem + botão de confirmação; após confirmar, ativa |
+| 4 | Ativar com senha errada; com código errado; com código certo | Erro, erro, sucesso; QR lido pelo Google Authenticator real |
+| 5 | Sair e entrar no Portal do Cooperado | Pede código; código errado mostra erro; certo leva ao painel |
+| 6 | Mesmo usuário no Portal dos Parceiros e no credenciamento | Janela de código; cancelar não entra; certo entra |
+| 7 | Administrador com 2FA entra e faz uma aprovação de teste | Fluxo administrativo normal |
+| 8 | Esperar mais de 5 min na tela do código | Mensagem de expiração e volta para a senha |
+| 9 | Recuperação de senha de conta com 2FA | Redefine a senha e o código continua sendo pedido |
+| 10 | Desativar (senha + código) | Status "Desativada"; próximo login sem código |
+| 11 | `npm run remover -- email` (simulação e `--confirmar`) | Fator removido, sessões encerradas, login só com senha |
+| 12 | Celular com relógio adiantado ~1 min | Código aceito (`adjacentIntervals: 2`) |
+| 13 | Navegadores: Chrome Android, Safari iOS, Chrome/Edge desktop | Layout e campo numérico corretos; link `otpauth://` abre o app no celular |
+
+Só habilite em produção (passo 3 no projeto `cojuris`) depois de todos os
+cenários passarem.
+
+## 8. Arquivos
 
 | Arquivo | Função |
 | --- | --- |
-| `portal/index.html` | Etapa `#mfa-box` para digitar o código no login |
-| `portal/js/cadastro.js` | Trata `auth/multi-factor-auth-required` e conclui o login com `resolveSignIn` |
-| `portal/seguranca.html`, `js/seguranca.js`, `css/seguranca.css` | Ativar e desativar o Google Authenticator |
-| `scripts/ativar-autenticador/` | Script único que habilita o TOTP no projeto |
-
-## Próximo passo opcional: tornar obrigatório para administradores
-
-Depois que **todos os administradores** tiverem ativado o recurso, o Firestore
-pode exigir o segundo fator de verdade, no servidor. Em `firestore.rules`, na
-função `administrador()`, acrescente:
-
-```
-&& request.auth.token.firebase.sign_in_second_factor == 'totp'
-```
-
-Antes de publicar essa regra, confirme que todos os administradores ativaram:
-quem entrar só com senha perde as permissões administrativas.
-
-## Recuperação de acesso
-
-Se alguém perder o celular, um responsável pelo projeto remove o fator no
-Console do Firebase (*Authentication → Users →* usuário → remover MFA) ou pelo
-Admin SDK (`updateUser(uid, { multiFactor: { enrolledFactors: null } })`).
-Em seguida o usuário entra só com a senha e pode ativar de novo.
+| `portal/index.html`, `portal/js/cadastro.js`, `portal/css/portal.css` | Etapa do código no login do Cooperado |
+| `portal/seguranca.html`, `portal/js/seguranca.js`, `portal/css/seguranca.css` | Ativar e desativar |
+| `portal/js/recursos/desafio-totp.js` | Janela de código reutilizável (Parceiros e módulo legado) |
+| `parceiros/js/core/auth.js`, `parceiros/js/paginas/cadastro.js` | Suporte ao 2FA nos logins dos Parceiros |
+| `portal/painel.html`, `portal/css/painel.css`, `portal/admin.html` | Links para *Segurança da conta* |
+| `scripts/autenticador-2fa/` | `ativar.mjs` (habilitar TOTP) e `remover-2fa.mjs` (recuperação) |
+| `tests/e2e-2fa/` | Teste de interface com Firebase simulado |
+| `.gitignore` | Bloqueia chaves e `.env` |

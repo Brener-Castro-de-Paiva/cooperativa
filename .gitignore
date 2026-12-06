@@ -1,0 +1,11 @@
+# Segredos — nunca versionar
+*service-account*.json
+*-firebase-adminsdk-*.json
+*chave*.json
+*.pem
+*.key
+.env
+.env.*
+
+# Dependências
+node_modules/
