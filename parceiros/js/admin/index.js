@@ -33,8 +33,8 @@ const modulos = [
 
     {
         nome: "Profissionais",
-        descricao: "Gestão dos parceiros credenciados",
-        situacao: "Em preparação"
+        descricao: "Gestão dos parceiros aprovados e suspensos",
+        situacao: "Conectado ao Firestore"
     },
 
     {
