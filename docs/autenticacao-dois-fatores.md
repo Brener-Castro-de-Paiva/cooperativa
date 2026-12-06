@@ -40,8 +40,24 @@ quando o Firebase devolve `auth/multi-factor-auth-required`. Qualquer outro erro
 | --- | --- |
 | **Login** | `getMultiFactorResolver` → `assertionForSignIn` → `resolveSignIn`. Um código inválido pode ser corrigido na mesma tela. Se a sessão expirar, o usuário volta à senha. "Cancelar" encerra a tentativa. |
 | **Ativação** | Reautenticação com senha (o Firebase exige login recente) → `generateSecret` → QR/chave → `assertionForEnrollment` → `enroll`. E-mail não verificado (`auth/unverified-email`) mostra o botão de envio da confirmação. TOTP desabilitado no projeto mostra uma mensagem específica. |
-| **Desativação** | Exige **senha e código atual**: a reautenticação de uma conta com 2FA dispara o desafio. Depois `unenroll`. Se o Firebase encerrar a sessão (`auth/user-token-expired`), o usuário volta ao login. |
+| **Desativação** | Exige **senha e código atual**: a reautenticação de uma conta com 2FA dispara o desafio. Depois `unenroll`. Ver detalhes da sessão na seção 2.1. |
 | **Recuperação (perda do celular)** | Feita pela administração, depois de confirmar a identidade do titular (seção 6). |
+
+### 2.1 Sessão após desativar (`unenroll()`)
+
+Ao remover o fator usado no login, o Firebase pode invalidar a sessão atual.
+Nesse caso, o SDK web já encerra o usuário localmente e lança
+`auth/user-token-expired`, mesmo com o fator removido no servidor. A página
+`seguranca.html` trata os dois resultados:
+
+| Resultado | Tratamento |
+| --- | --- |
+| `unenroll()` conclui e a sessão continua válida | `user.reload()` confirma com o servidor; status passa a "Desativada" |
+| `auth/user-token-expired`, ou sessão encerrada durante a operação (`onAuthStateChanged` com `null`) | Mensagem na tela, `signOut()`, redirecionamento para `index.html?aviso=2fa-desativado`; o login exibe o aviso e remove o parâmetro da URL |
+| Outro erro (rede, código inválido, `requires-recent-login`) | Mensagem de erro; nada é considerado desativado |
+
+O aviso no login avisa ainda que, **se o código continuar sendo pedido, a desativação
+não foi concluída**. Isso cobre o caso raro de a sessão cair antes da confirmação do servidor.
 
 ## 3. Habilitar no Firebase (uma vez por projeto)
 
@@ -119,7 +135,33 @@ sem 2FA. Isso fica de fora deste PR, por ser só visual e não uma barreira de s
 - `apiKey` em `portal/js/firebase-config.js` **não é segredo**: é o identificador
   público do app web do Firebase. Mesmo assim, recomenda-se restringi-la por
   *HTTP referrer* no Google Cloud Console (APIs e serviços → Credenciais).
-- A biblioteca do QR code vem de versão fixa no jsDelivr, com integridade SRI (`sha384`).
+- A biblioteca do QR code vem de versão fixa no jsDelivr, com integridade SRI. Detalhes na seção 5.1.
+
+### 5.1 Biblioteca do QR code e SRI
+
+- Origem: `https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js`, com
+  `integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k"`,
+  `crossorigin="anonymous"` e `referrerpolicy="no-referrer"`.
+- Validação feita: o pacote baixado do registro npm confere com o `dist.integrity`
+  publicado (`sha512-HM7yY8O2…guuw==`), e o `sha384` do `qrcode.js` desse pacote
+  é exatamente o hash usado no código. O jsDelivr serve os arquivos do pacote npm
+  sem modificação.
+- **Pendente na homologação** (o CDN não estava acessível no ambiente de
+  desenvolvimento): confirmar o hash direto no CDN.
+
+  ```bash
+  curl -s https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js \
+    | openssl dgst -sha384 -binary | openssl base64 -A
+  # esperado: 8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k
+  ```
+
+- A biblioteca só é carregada ao ativar, nunca no login. Ela recebe a URL
+  `otpauth://` apenas na memória da página e gera a imagem localmente (data URL),
+  sem enviar o segredo a nenhum servidor.
+- **Se o CDN falhar, demorar mais de 8 s ou entregar um arquivo diferente** (SRI
+  divergente), o navegador não executa o script. A página esconde o QR, mostra o
+  aviso e **abre automaticamente a configuração manual**. A ativação continua
+  possível pela chave ou pelo link `otpauth://`.
 
 ## 6. Recuperação de acesso (perda ou troca do celular)
 
@@ -146,8 +188,25 @@ contas do Google Authenticator ao trocar de aparelho.
    cd scripts/autenticador-2fa
    export GOOGLE_APPLICATION_CREDENTIALS=/caminho/fora/do/repositorio/chave.json
    npm run remover -- titular@gmail.com              # simulação: mostra os fatores
-   npm run remover -- titular@gmail.com --confirmar  # remove e encerra sessões
+   npm run remover -- titular@gmail.com --confirmar  # remove e revoga refresh tokens
    ```
+
+   **Efeito sobre sessões abertas:** o script chama `revokeRefreshTokens()`. Isso
+   impede que **qualquer** dispositivo renove a sessão. Mas os **ID tokens já
+   emitidos não são invalidados de imediato**: continuam aceitos até expirar
+   (até 1 hora), inclusive pelas regras do Firestore, que não verificam
+   revogação. Na prática, um aparelho perdido com a sessão aberta pode
+   continuar acessando por até uma hora.
+
+   Se houver suspeita de uso indevido da conta, trate como incidente:
+   - **troque a senha** da conta (Console ou `updateUser`) e revogue de novo;
+   - para bloqueio imediato, **desabilite a conta** temporariamente
+     (`updateUser(uid, { disabled: true })`) ou suspenda o cadastro no Firestore;
+   - reabilite depois de 1 hora ou após a troca de senha.
+
+   Verificação imediata de revogação só existe em backend próprio, com
+   `verifyIdToken(token, true)` ou `verifySessionCookie(cookie, true)` no Admin SDK.
+   O portal hoje não tem backend; isso fica como possível evolução.
 
    Também é possível pelo Console do Firebase (*Authentication → Users →* conta
    → remover autenticação multifator).
@@ -164,12 +223,20 @@ Console do Firebase. Assim, um pode recuperar o outro.
 ### 7.1 Teste de interface automatizado (sem rede)
 
 `tests/e2e-2fa/testar.py` abre as páginas reais num navegador, com o Firebase
-simulado (`tests/e2e-2fa/mocks/`). Cobre ativação, desativação, login do Cooperado,
-login do Portal dos Parceiros e "Entrar" do credenciamento.
+simulado (`tests/e2e-2fa/mocks/`) e a biblioteca do QR servida localmente. O hash
+SRI continua sendo exigido pelo navegador.
+
+| Grupo | Cenários |
+| --- | --- |
+| A — contas **sem** 2FA | Cooperado, Parceiros e credenciamento: senha errada mantém a mensagem original; senha certa entra direto, sem etapa ou janela de código |
+| B — contas **com** 2FA | Os três logins: código errado, cancelar e código certo |
+| C — ativação e QR | QR com SRI válido; SRI divergente e CDN bloqueado → QR oculto, configuração manual aberta e ativação concluída |
+| D — desativação | Código errado não desativa; sessão mantida; sessão encerrada pelo Firebase (`auth/user-token-expired`) → aviso e novo login |
 
 ```bash
 pip install playwright && python -m playwright install chromium
-python tests/e2e-2fa/testar.py
+npm pack qrcode-generator@1.4.4 && tar xzf qrcode-generator-1.4.4.tgz
+python tests/e2e-2fa/testar.py package/qrcode.js
 ```
 
 ### 7.2 Integração com Firebase real (homologação, antes de produção)
@@ -189,8 +256,10 @@ teste**. Isso não deve ser commitado.
 | 7 | Administrador com 2FA entra e faz uma aprovação de teste | Fluxo administrativo normal |
 | 8 | Esperar mais de 5 min na tela do código | Mensagem de expiração e volta para a senha |
 | 9 | Recuperação de senha de conta com 2FA | Redefine a senha e o código continua sendo pedido |
-| 10 | Desativar (senha + código) | Status "Desativada"; próximo login sem código |
-| 11 | `npm run remover -- email` (simulação e `--confirmar`) | Fator removido, sessões encerradas, login só com senha |
+| 10 | Desativar (senha + código) | Status "Desativada", **ou** sessão encerrada com aviso no login (§2.1); próximo login sem código |
+| 11 | `npm run remover -- email` (simulação e `--confirmar`) | Fator removido; outro dispositivo logado deixa de renovar a sessão (pode seguir até ~1 h com o ID token atual); login só com senha |
+| 14 | Hash SRI direto no CDN (comando da §5.1) | Igual ao hash do código |
+| 15 | Bloquear `cdn.jsdelivr.net` no navegador (DevTools → Network request blocking) e ativar | Configuração manual aberta; ativação pela chave funciona |
 | 12 | Celular com relógio adiantado ~1 min | Código aceito (`adjacentIntervals: 2`) |
 | 13 | Navegadores: Chrome Android, Safari iOS, Chrome/Edge desktop | Layout e campo numérico corretos; link `otpauth://` abre o app no celular |
 

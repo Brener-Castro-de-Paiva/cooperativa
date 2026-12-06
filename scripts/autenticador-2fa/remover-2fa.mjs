@@ -12,8 +12,15 @@
 
    Efeitos:
    - remove todos os segundos fatores da conta;
-   - encerra as sessões abertas (revokeRefreshTokens);
+   - revoga os refresh tokens (revokeRefreshTokens): nenhum dispositivo
+     consegue RENOVAR a sessão e precisará entrar de novo;
    - não altera senha, cadastro no Firestore nem permissões.
+
+   Atenção: revokeRefreshTokens() NÃO invalida de imediato os ID tokens
+   já emitidos. Um ID token continua aceito até expirar (até 1 hora),
+   inclusive pelas regras do Firestore, que não consultam revogação.
+   Se houver suspeita de que um terceiro está com a sessão aberta,
+   trate como incidente (ver docs/autenticacao-dois-fatores.md §6).
    ============================================================ */
 
 import { initializeApp, applicationDefault } from "firebase-admin/app";
@@ -57,5 +64,6 @@ await auth.updateUser(usuario.uid, { multiFactor: { enrolledFactors: null } });
 
 await auth.revokeRefreshTokens(usuario.uid);
 
-console.log(`\n✔ Segundo fator removido e sessões encerradas em ${new Date().toISOString()}.`);
+console.log(`\n✔ Segundo fator removido e refresh tokens revogados em ${new Date().toISOString()}.`);
+console.log("  ID tokens já emitidos podem continuar válidos por até 1 hora (expiração natural).");
 console.log("Registre este atendimento (quem pediu, como a identidade foi confirmada, quem executou).");

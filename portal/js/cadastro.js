@@ -137,6 +137,44 @@ document.querySelectorAll(".toggle-link:not(#mfa-cancelar)").forEach((botao) => 
 
 
 // ============================================================
+// 04-A — AVISO APÓS DESATIVAR A VERIFICAÇÃO EM DUAS ETAPAS
+//
+// seguranca.html redireciona para index.html?aviso=2fa-desativado
+// quando o Firebase encerra a sessão após unenroll().
+// ============================================================
+
+(function exibirAvisoDaUrl() {
+
+    const parametros = new URLSearchParams(window.location.search);
+
+    if (parametros.get("aviso") !== "2fa-desativado") return;
+
+    if (cadastroBox && loginBox) {
+        cadastroBox.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+    }
+
+    mostrarMensagem(
+        mensagemLogin,
+        "A verificação em duas etapas foi desativada e sua sessão " +
+        "foi encerrada por segurança. Entre novamente com e-mail e " +
+        "senha. Se o código ainda for pedido, a desativação não foi " +
+        "concluída: entre com o código e tente de novo.",
+        "sucesso"
+    );
+
+    // Remove o parâmetro para o aviso não reaparecer ao recarregar
+    parametros.delete("aviso");
+    const consulta = parametros.toString();
+    window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + (consulta ? `?${consulta}` : "") + window.location.hash
+    );
+})();
+
+
+// ============================================================
 // 05 — VERIFICAÇÃO DO ADMINISTRADOR
 // ============================================================
 

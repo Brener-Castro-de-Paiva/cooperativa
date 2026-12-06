@@ -45,7 +45,16 @@ const EMISSOR = "COJURIS";
 // Nome do fator na conta do usuário
 const NOME_FATOR = "Google Authenticator";
 
-// Biblioteca do QR code (versão fixa + integridade SRI)
+// Biblioteca do QR code (versão fixa + integridade SRI).
+// O hash corresponde ao qrcode.js do pacote npm qrcode-generator@1.4.4
+// (conferido contra o dist.integrity do registro npm). Se o CDN falhar,
+// demorar ou entregar arquivo diferente, a configuração manual continua
+// disponível (chave + link otpauth://).
+const QR_TEMPO_LIMITE_MS = 8000;
+
+// Página de login e aviso exibido após o Firebase encerrar a sessão
+const LOGIN_APOS_DESATIVAR = "index.html?aviso=2fa-desativado";
+
 const QR_SCRIPT = {
     src: "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",
     integrity:
@@ -77,6 +86,7 @@ const imgQr = $("qr-totp");
 const qrIndisponivel = $("qr-indisponivel");
 const linkApp = $("link-app-totp");
 const chave = $("chave-totp");
+const detalhesChave = document.querySelector(".seguranca-chave");
 
 const mensagem = $("mensagem-2fa");
 const botaoReenviar = $("btn-reenviar-verificacao");
@@ -94,6 +104,10 @@ const todasEtapas = [
 
 let segredoPendente = null;
 let usuarioAtual = null;
+
+// Verdadeiro enquanto a desativação estiver em andamento ou concluída:
+// o Firebase pode encerrar a sessão logo após unenroll().
+let desativacaoEmCurso = false;
 
 
 // ============================================================
@@ -194,16 +208,35 @@ function carregarBibliotecaQr() {
 
         const script = document.createElement("script");
 
+        const falhar = (motivo) => {
+            clearTimeout(limite);
+            promessaQr = null;
+            script.remove();
+            reject(new Error(motivo));
+        };
+
+        // CDN lento ou bloqueado: não deixar a tela esperando
+        const limite = setTimeout(
+            () => falhar("QR: tempo limite excedido"),
+            QR_TEMPO_LIMITE_MS
+        );
+
         script.src = QR_SCRIPT.src;
         script.integrity = QR_SCRIPT.integrity;
         script.crossOrigin = "anonymous";
         script.referrerPolicy = "no-referrer";
 
-        script.onload = () => resolve(window.qrcode);
-        script.onerror = () => {
-            promessaQr = null;
-            reject(new Error("QR indisponível"));
+        script.onload = () => {
+            clearTimeout(limite);
+            if (typeof window.qrcode === "function") {
+                resolve(window.qrcode);
+            } else {
+                falhar("QR: biblioteca carregada sem a função esperada");
+            }
         };
+
+        // Também dispara quando o hash SRI não confere
+        script.onerror = () => falhar("QR: falha no carregamento ou SRI inválido");
 
         document.head.appendChild(script);
     });
@@ -217,6 +250,8 @@ async function desenharQr(url) {
     imgQr.hidden = true;
 
     qrIndisponivel.hidden = true;
+
+    detalhesChave.open = false;
 
     try {
 
@@ -237,6 +272,9 @@ async function desenharQr(url) {
         console.warn("COJURIS — QR code:", erro.message);
 
         qrIndisponivel.hidden = false;
+
+        // Alternativa manual já aberta
+        detalhesChave.open = true;
     }
 }
 
@@ -545,37 +583,89 @@ formDesativar.addEventListener("submit", (evento) => {
             return;
         }
 
+        desativacaoEmCurso = true;
+
         try {
 
             await multiFactor(usuarioAtual).unenroll(fator);
 
-            atualizarEstado();
-
-            mostrarMensagem(
-                "Verificação em duas etapas desativada. Você já pode " +
-                "remover a COJURIS do Google Authenticator.",
-                "sucesso"
-            );
-
         } catch (erro) {
 
-            // O Firebase encerra a sessão ao remover o último fator
+            // Ao remover o fator usado no login, o Firebase pode
+            // invalidar a sessão: o SDK já encerra o usuário
+            // localmente e lança auth/user-token-expired. O fator
+            // foi removido no servidor; é preciso entrar de novo.
 
             if (erro.code === "auth/user-token-expired") {
-
-                await signOut(auth).catch(() => {});
-
-                window.location.replace("index.html");
-
+                exigirNovoLogin();
                 return;
             }
+
+            desativacaoEmCurso = false;
 
             console.error("COJURIS — Desativar 2FA:", erro.code || erro.message);
 
             mostrarMensagem(traduzirErro(erro));
+
+            return;
         }
+
+        // Sessão ainda válida: confirmar o estado com o servidor
+
+        try {
+            await usuarioAtual.reload();
+        } catch (erro) {
+            if (erro.code === "auth/user-token-expired") {
+                exigirNovoLogin();
+                return;
+            }
+        }
+
+        if (!auth.currentUser) {
+            exigirNovoLogin();
+            return;
+        }
+
+        desativacaoEmCurso = false;
+
+        atualizarEstado();
+
+        mostrarMensagem(
+            "Verificação em duas etapas desativada. Você já pode " +
+            "remover a COJURIS do Google Authenticator.",
+            "sucesso"
+        );
     });
 });
+
+
+// Encerra a sessão (se ainda houver) e leva ao login com aviso
+
+let redirecionandoLogin = false;
+
+function exigirNovoLogin() {
+
+    if (redirecionandoLogin) return;
+
+    redirecionandoLogin = true;
+
+    todasEtapas.forEach((item) => { item.hidden = true; });
+
+    mostrarMensagem(
+        "Verificação em duas etapas desativada. Por segurança, " +
+        "o Firebase encerrou sua sessão. Entre novamente.",
+        "sucesso"
+    );
+
+    signOut(auth)
+        .catch(() => {})
+        .finally(() => {
+            setTimeout(
+                () => window.location.replace(LOGIN_APOS_DESATIVAR),
+                1500
+            );
+        });
+}
 
 
 // ============================================================
@@ -632,7 +722,21 @@ botaoReenviar.addEventListener("click", async () => {
 onAuthStateChanged(auth, async (usuario) => {
 
     if (!usuario) {
-        window.location.replace("index.html");
+
+        // Sessão encerrada pelo Firebase durante a desativação
+        if (desativacaoEmCurso) {
+            exigirNovoLogin();
+            return;
+        }
+
+        if (!redirecionandoLogin) window.location.replace("index.html");
+
+        return;
+    }
+
+    // Eventos posteriores (ex.: token renovado) não reiniciam a tela
+    if (usuarioAtual && usuarioAtual.uid === usuario.uid && !cartao.hidden) {
+        usuarioAtual = usuario;
         return;
     }
 
