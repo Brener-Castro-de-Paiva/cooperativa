@@ -227,3 +227,13 @@
 /* Os estilos da moderação atual permanecem intactos.
    A migração desse módulo exige revisão própria de
    consultas, autoria e exclusão de comentários. */
+
+
+/* Orientação da pesquisa remota, sem ampliar a barra de filtros. */
+.admin-page .admin-pesquisa-orientacao {
+    flex-basis: 100%;
+    margin: -3px 0 0;
+    color: #6b828c;
+    font-size: .73rem;
+    line-height: 1.4;
+}
