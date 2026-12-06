@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#103747">
+
+    <title>Credenciamentos | Administração COJURIS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/admin/layout.css">
+    <link rel="stylesheet" href="../css/admin/tabelas.css">
+    <link rel="stylesheet" href="../css/admin/responsivo.css">
+</head>
+
+<body class="adm-pagina">
+
+    <a class="adm-pular" href="#conteudo">
+        Ir para o conteúdo
+    </a>
+
+    <div class="adm-estrutura">
+
+        <!-- MENU ADMINISTRATIVO -->
+
+        <aside
+            class="adm-lateral"
+            id="menu-administrativo"
+            aria-label="Navegação administrativa"
+        >
+            <div class="adm-marca">
+                <a href="index.html" class="adm-marca-link">
+                    <span class="adm-marca-simbolo" aria-hidden="true">◈</span>
+                    <span>
+                        <strong>COJURIS</strong>
+                        <small>Gestão de parceiros</small>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="adm-menu" aria-label="Módulos administrativos">
+                <p class="adm-menu-titulo">ADMINISTRAÇÃO</p>
+
+                <a class="adm-menu-item" href="index.html">
+                    <span class="adm-menu-icone" aria-hidden="true">▦</span>
+                    Visão geral
+                </a>
+
+                <a
+                    class="adm-menu-item ativo"
+                    href="credenciamentos.html"
+                    aria-current="page"
+                >
+                    <span class="adm-menu-icone" aria-hidden="true">≡</span>
+                    Credenciamentos
+                </a>
+
+                <span class="adm-menu-item indisponivel" aria-disabled="true">
+                    <span class="adm-menu-icone" aria-hidden="true">♙</span>
+                    Profissionais
+                </span>
+
+                <span class="adm-menu-item indisponivel" aria-disabled="true">
+                    <span class="adm-menu-icone" aria-hidden="true">☷</span>
+                    Solicitações
+                </span>
+            </nav>
+
+            <div class="adm-lateral-rodape">
+                <a href="../index.html">
+                    Voltar ao Portal de Parceiros
+                </a>
+                <small>COJURIS · 2026</small>
+            </div>
+        </aside>
+
+        <div
+            class="adm-sobreposicao"
+            id="sobreposicao-menu"
+            hidden
+        ></div>
+
+        <!-- ÁREA CENTRAL -->
+
+        <div class="adm-principal">
+
+            <header class="adm-topo">
+                <div class="adm-topo-inicio">
+                    <button
+                        type="button"
+                        id="alternar-menu"
+                        class="adm-botao-menu"
+                        aria-label="Abrir navegação"
+                        aria-controls="menu-administrativo"
+                        aria-expanded="false"
+                    >
+                        <span aria-hidden="true">☰</span>
+                    </button>
+
+                    <span class="adm-topo-identificacao">
+                        Administração
+                    </span>
+                </div>
+
+                <div class="adm-topo-direita">
+                    <span class="adm-ambiente">Demonstração</span>
+                </div>
+            </header>
+
+            <main id="conteudo" class="adm-conteudo">
+
+                <section class="adm-introducao">
+                    <p class="adm-sobretitulo">GESTÃO DE PARCEIROS</p>
+                    <h1>Credenciamentos</h1>
+                    <p>Consulte e organize as solicitações de ingresso na rede.</p>
+                </section>
+
+                <!-- AVISO DE AMBIENTE NÃO OPERACIONAL -->
+
+                <div class="adm-aviso" role="note">
+                    <strong>Dados de demonstração</strong>
+                    <p>
+                        Os registros desta tela são fictícios.
+                        Nenhuma aprovação ou alteração cadastral
+                        é realizada nesta versão.
+                    </p>
+                </div>
+
+                <!-- BUSCA E FILTROS -->
+
+                <section class="adm-secao" aria-labelledby="titulo-lista">
+                    <div class="adm-secao-cabecalho">
+                        <div>
+                            <h2 id="titulo-lista">Solicitações recebidas</h2>
+                            <p>Encontre rapidamente o cadastro desejado.</p>
+                        </div>
+                    </div>
+
+                    <div class="adm-ferramentas">
+                        <div class="adm-ferramentas-campos">
+                            <label class="adm-grupo-campo adm-grupo-busca">
+                                <span>Buscar</span>
+                                <input
+                                    type="search"
+                                    id="busca-credenciamento"
+                                    class="adm-campo-busca"
+                                    placeholder="Nome, área ou cidade"
+                                    autocomplete="off"
+                                >
+                            </label>
+
+                            <label class="adm-grupo-campo">
+                                <span>Situação</span>
+                                <select id="filtro-status" class="adm-campo-select">
+                                    <option value="todos">Todas</option>
+                                    <option value="pendente">Pendente</option>
+                                    <option value="em_analise">Em análise</option>
+                                    <option value="aprovado">Aprovado</option>
+                                    <option value="complementacao">Complementação</option>
+                                    <option value="indeferido">Indeferido</option>
+                                </select>
+                            </label>
+
+                            <label class="adm-grupo-campo">
+                                <span>Ordenar</span>
+                                <select id="ordenacao" class="adm-campo-select">
+                                    <option value="recentes">Mais recentes</option>
+                                    <option value="antigos">Mais antigos</option>
+                                    <option value="nome">Nome A–Z</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="limpar-filtros"
+                            class="adm-botao-discreto"
+                        >
+                            Limpar filtros
+                        </button>
+                    </div>
+
+                    <!-- LISTAGEM -->
+
+                    <div class="adm-tabela-container">
+                        <table class="adm-tabela adm-tabela-credenciamentos">
+                            <caption class="adm-sr-only">
+                                Lista demonstrativa de credenciamentos
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Profissional</th>
+                                    <th scope="col">Especialidade</th>
+                                    <th scope="col">Localidade</th>
+                                    <th scope="col">Recebido</th>
+                                    <th scope="col">Situação</th>
+                                    <th scope="col">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpo-credenciamentos">
+                                <tr>
+                                    <td colspan="6" class="adm-tabela-vazia">
+                                        Carregando demonstração...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PAGINAÇÃO -->
+
+                    <div class="adm-paginacao">
+                        <p id="resumo-paginacao" aria-live="polite">
+                            Aguardando registros...
+                        </p>
+
+                        <div class="adm-paginacao-acoes">
+                            <button type="button" id="pagina-anterior" disabled>
+                                Anterior
+                            </button>
+
+                            <span id="pagina-atual">1 de 1</span>
+
+                            <button type="button" id="proxima-pagina" disabled>
+                                Próxima
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DETALHES INDIVIDUAIS -->
+
+                <section
+                    id="detalhes-credenciamento"
+                    class="adm-detalhes"
+                    aria-labelledby="titulo-detalhes"
+                    tabindex="-1"
+                    hidden
+                >
+                    <div class="adm-detalhes-topo">
+                        <div>
+                            <p class="adm-sobretitulo">REGISTRO SELECIONADO</p>
+                            <h2 id="titulo-detalhes">Detalhes do profissional</h2>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="fechar-detalhes"
+                            class="adm-botao-discreto"
+                        >
+                            Fechar
+                        </button>
+                    </div>
+
+                    <dl class="adm-detalhes-lista">
+                        <div>
+                            <dt>Nome</dt>
+                            <dd id="detalhe-nome">—</dd>
+                        </div>
+                        <div>
+                            <dt>Especialidade</dt>
+                            <dd id="detalhe-area">—</dd>
+                        </div>
+                        <div>
+                            <dt>Localidade</dt>
+                            <dd id="detalhe-localidade">—</dd>
+                        </div>
+                        <div>
+                            <dt>Registro profissional</dt>
+                            <dd id="detalhe-registro">—</dd>
+                        </div>
+                        <div>
+                            <dt>Solicitação</dt>
+                            <dd id="detalhe-data">—</dd>
+                        </div>
+                        <div>
+                            <dt>Situação</dt>
+                            <dd id="detalhe-status">—</dd>
+                        </div>
+                    </dl>
+
+                    <p class="adm-detalhes-observacao">
+                        A consulta é demonstrativa. Aprovação, indeferimento
+                        e solicitação de documentos serão disponibilizados
+                        após a integração segura com a administração.
+                    </p>
+                </section>
+
+            </main>
+
+            <footer class="adm-rodape">
+                <span>COJURIS — Gestão de Profissionais Parceiros</span>
+                <span>Ambiente demonstrativo</span>
+            </footer>
+        </div>
+    </div>
+
+    <script
+        type="module"
+        src="../js/admin/credenciamentos.js"
+    ></script>
+</body>
+</html>

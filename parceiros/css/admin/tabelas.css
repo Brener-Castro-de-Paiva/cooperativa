@@ -109,3 +109,238 @@
     text-align: center;
     color: var(--adm-suave);
 }
+
+/* ==========================================================
+   COJURIS — CREDENCIAMENTOS
+   Complemento de tabelas.css
+   ========================================================== */
+
+/* Busca e filtros */
+
+.adm-ferramentas {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+
+    margin-bottom: 20px;
+}
+
+.adm-ferramentas-campos {
+    display: flex;
+    align-items: end;
+    gap: 13px;
+    flex-wrap: wrap;
+}
+
+.adm-grupo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.adm-grupo-campo > span {
+    color: var(--adm-suave);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.adm-grupo-busca {
+    min-width: 265px;
+}
+
+.adm-campo-busca,
+.adm-campo-select {
+    min-height: 43px;
+    padding: 9px 12px;
+
+    color: var(--adm-texto);
+    background: #ffffff;
+
+    border: 1px solid var(--adm-borda);
+    border-radius: 7px;
+
+    font-size: 0.86rem;
+}
+
+.adm-campo-busca {
+    width: 100%;
+}
+
+.adm-campo-select {
+    min-width: 145px;
+}
+
+.adm-campo-select:focus-visible {
+    border-color: var(--adm-turquesa);
+}
+
+/* Tabela de credenciamentos */
+
+.adm-tabela-credenciamentos {
+    min-width: 790px;
+}
+
+.adm-tabela-credenciamentos td {
+    padding-top: 13px;
+    padding-bottom: 13px;
+}
+
+.adm-tabela-credenciamentos th:last-child,
+.adm-tabela-credenciamentos td:last-child {
+    text-align: right;
+}
+
+/* Situações */
+
+.adm-status-pendente {
+    color: #785a1a;
+    background: #f7f0df;
+}
+
+.adm-status-em_analise {
+    color: #315e89;
+    background: #eaf1f8;
+}
+
+.adm-status-aprovado {
+    color: #176e61;
+    background: #e5f3ee;
+}
+
+.adm-status-complementacao {
+    color: #815d2b;
+    background: #f7eddd;
+}
+
+.adm-status-indeferido {
+    color: #855454;
+    background: #f8eaea;
+}
+
+/* Botões discretos */
+
+.adm-acao-tabela,
+.adm-botao-discreto,
+.adm-paginacao-acoes button {
+    padding: 8px 12px;
+
+    color: var(--adm-azul);
+    background: #ffffff;
+
+    border: 1px solid var(--adm-borda);
+    border-radius: 6px;
+
+    font-size: 0.79rem;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.adm-acao-tabela:hover,
+.adm-botao-discreto:hover,
+.adm-paginacao-acoes button:not(:disabled):hover {
+    color: var(--adm-turquesa);
+    border-color: var(--adm-turquesa);
+}
+
+.adm-paginacao-acoes button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Paginação */
+
+.adm-paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding-top: 17px;
+}
+
+.adm-paginacao p {
+    margin: 0;
+    color: var(--adm-suave);
+    font-size: 0.8rem;
+}
+
+.adm-paginacao-acoes {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.adm-paginacao-acoes span {
+    color: var(--adm-suave);
+    font-size: 0.8rem;
+}
+
+/* Detalhes individuais */
+
+.adm-detalhes[hidden] {
+    display: none !important;
+}
+
+.adm-detalhes {
+    margin-top: 25px;
+    padding: 26px;
+
+    background: #ffffff;
+    border: 1px solid var(--adm-borda);
+    border-radius: 9px;
+
+    scroll-margin-top: 20px;
+}
+
+.adm-detalhes:focus {
+    outline: none;
+}
+
+.adm-detalhes-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+.adm-detalhes-topo h2 {
+    margin-bottom: 0;
+    font-size: 1.25rem;
+}
+
+.adm-detalhes-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 28px;
+
+    margin: 0;
+}
+
+.adm-detalhes-lista div {
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--adm-borda);
+}
+
+.adm-detalhes-lista dt {
+    margin-bottom: 4px;
+    color: var(--adm-suave);
+    font-size: 0.76rem;
+}
+
+.adm-detalhes-lista dd {
+    margin: 0;
+    color: var(--adm-texto);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.adm-detalhes-observacao {
+    margin: 22px 0 0;
+    color: var(--adm-suave);
+    font-size: 0.8rem;
+}
