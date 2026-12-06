@@ -168,8 +168,11 @@ function filtrarPagina() {
     });
     if (ui.ordenacao.value === "nome") {
         registros = [...registros].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-    } else if (ui.ordenacao.value === "antigos") {
-        registros = [...registros].reverse();
+    } else {
+        registros = [...registros].sort((a, b) => {
+            const comparacao = String(a.data).localeCompare(String(b.data));
+            return ui.ordenacao.value === "antigos" ? comparacao : -comparacao;
+        });
     }
     return registros;
 }
