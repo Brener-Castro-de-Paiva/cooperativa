@@ -322,6 +322,81 @@
 
         </section>
 
+
+
+        <!-- ==========================================
+             2-A. VERIFICAÇÃO EM DUAS ETAPAS (TOTP)
+
+             Exibida somente quando a conta possui o
+             Google Authenticator ativado. O código é
+             validado pelo próprio Firebase Authentication.
+             ========================================== -->
+
+        <section id="mfa-box"
+                 class="hidden"
+                 aria-labelledby="mfa-titulo">
+
+            <h1 id="mfa-titulo">
+                Verificação em duas etapas
+            </h1>
+
+            <p class="intro">
+                Abra o <strong>Google Authenticator</strong>
+                no seu celular e digite o código de 6 dígitos
+                exibido para <strong>COJURIS</strong>.
+            </p>
+
+            <form id="form-mfa" novalidate>
+
+                <div class="form-group">
+
+                    <label for="mfa-codigo">
+                        Código de verificação
+                    </label>
+
+                    <input
+                        type="text"
+                        id="mfa-codigo"
+                        name="mfa-codigo"
+                        class="campo-codigo-totp"
+                        placeholder="000000"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        maxlength="6"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn-form">
+
+                    Verificar e entrar
+
+                </button>
+
+            </form>
+
+            <button
+                type="button"
+                id="mfa-cancelar"
+                class="toggle-link">
+
+                Cancelar e voltar ao login
+
+            </button>
+
+            <div
+                id="mensagem-mfa"
+                class="mensagem hidden"
+                role="status"
+                aria-live="polite">
+            </div>
+
+        </section>
+
     </main>
 
 

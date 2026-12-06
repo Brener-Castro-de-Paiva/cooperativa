@@ -78,7 +78,7 @@ body.auth-page {
     pointer-events: none;
 }
 .mobile-hero { display: none; }
-#cadastro-box, #login-box {
+#cadastro-box, #login-box, #mfa-box {
     grid-column: 2;
     grid-row: 1;
     align-self: center;
@@ -290,7 +290,7 @@ body.admin-page {
 @media (max-width: 800px) {
     .portal-container { display: block; max-width: 490px; min-height: auto; }
     .portal-container::before, .portal-container::after { display: none; }
-    #cadastro-box, #login-box { padding: 38px; }
+    #cadastro-box, #login-box, #mfa-box { padding: 38px; }
 }
 
 /* 08 — Mobile: layout de aplicativo */
@@ -348,7 +348,7 @@ body.admin-page {
     .mobile-hero-content p { max-width: 290px; margin: 13px 0 0; color: #c6dde2; font-size: .88rem; line-height: 1.6; }
     .mobile-trust { display: flex; gap: 8px; align-items: center; margin-top: 22px; color: #e0f2f3; font-size: .77rem; }
     .mobile-trust > span { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: rgba(89,218,196,.19); color: #96f3dd; }
-    #cadastro-box, #login-box {
+    #cadastro-box, #login-box, #mfa-box {
         position: relative;
         z-index: 2;
         width: 100%;
@@ -381,7 +381,7 @@ body.admin-page {
 @media (max-width: 480px) { .admin-acoes { flex-direction: column; } }
 @media (max-width: 360px) {
     .mobile-hero { padding-left: 19px; padding-right: 19px; }
-    #cadastro-box, #login-box { padding-left: 19px; padding-right: 19px; }
+    #cadastro-box, #login-box, #mfa-box { padding-left: 19px; padding-right: 19px; }
     .mobile-brand-tag { padding: 6px; font-size: .5rem; }
     .mobile-hero-content h2 { font-size: 1.75rem; }
 }
@@ -1204,4 +1204,14 @@ body.admin-page {
     outline: 2px solid #118d8c;
     outline-offset: 4px;
     border-radius: 3px;
+}
+
+/* ============================================================
+   VERIFICAÇÃO EM DUAS ETAPAS (GOOGLE AUTHENTICATOR)
+   ============================================================ */
+.form-group input.campo-codigo-totp {
+    font-size: 1.5rem;
+    letter-spacing: .45em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }

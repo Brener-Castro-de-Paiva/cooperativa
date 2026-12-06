@@ -11,6 +11,9 @@ import {
 import {
     doc, getDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
+import {
+    exigeSegundoFator, resolverDesafioTotp, mensagemErroMfa
+} from "../../../portal/js/recursos/desafio-totp.js";
 
 const el = id => document.getElementById(id);
 const secoes = ["secao-acesso", "secao-solicitacao", "secao-protocolo"];
@@ -43,6 +46,8 @@ function definirOcupado(valor) {
      "btn-sair-protocolo"].forEach(id => { el(id).disabled = valor; });
 }
 function explicarErro(erro) {
+    const textoMfa = mensagemErroMfa(erro);
+    if (textoMfa) return textoMfa;
     if (erro.code === "auth/email-already-in-use")
         return "Este e-mail já tem conta. Use Entrar, com a senha existente.";
     if (erro.code === "auth/invalid-credential")
@@ -110,8 +115,14 @@ el("form-acesso").addEventListener("submit", async evento => {
     definirOcupado(true);
     mensagem("Entrando...");
     try {
-        await signInWithEmailAndPassword(auth,
-            el("acesso-email").value.trim(), el("acesso-senha").value);
+        try {
+            await signInWithEmailAndPassword(auth,
+                el("acesso-email").value.trim(), el("acesso-senha").value);
+        } catch (erroLogin) {
+            // Conta com Google Authenticator: pedir o código
+            if (!exigeSegundoFator(erroLogin)) throw erroLogin;
+            await resolverDesafioTotp(auth, erroLogin);
+        }
         mensagem("Conta autenticada.");
     } catch (erro) {
         console.error("Login de parceiro:", erro.code || erro.message);

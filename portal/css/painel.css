@@ -717,3 +717,13 @@ a:focus-visible {
     color: #855017;
     border-color: #e8ceaa;
 }
+
+/* SEGURANÇA DA CONTA */
+
+.perfil-seguranca {
+    margin-top: 16px;
+}
+
+.perfil-seguranca-link {
+    text-decoration: none;
+}

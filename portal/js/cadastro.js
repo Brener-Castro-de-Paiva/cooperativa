@@ -12,6 +12,7 @@
    7. Redirecionamento automático por perfil
    8. Recuperação de senha
    9. Tratamento de erros
+   10. Verificação em duas etapas (Google Authenticator / TOTP)
    ============================================================ */
 
 
@@ -24,7 +25,9 @@ import { auth, db } from "./firebase-config.js";
 import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    sendPasswordResetEmail
+    sendPasswordResetEmail,
+    getMultiFactorResolver,
+    TotpMultiFactorGenerator
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 
 import {
@@ -56,6 +59,19 @@ const mensagemLogin = document.getElementById(
 const botaoRecuperar = document.getElementById(
     "esqueci-senha"
 );
+
+const mfaBox = document.getElementById("mfa-box");
+const formMfa = document.getElementById("form-mfa");
+const campoCodigoMfa = document.getElementById("mfa-codigo");
+const mensagemMfa = document.getElementById("mensagem-mfa");
+const botaoCancelarMfa = document.getElementById("mfa-cancelar");
+
+
+// Resolver do Firebase mantido somente em memória
+// durante a segunda etapa do login.
+
+let resolverMfa = null;
+let dicaTotp = null;
 
 
 // ============================================================
@@ -102,7 +118,7 @@ function limparMensagem(elemento) {
 // 04 — ALTERNÂNCIA ENTRE CADASTRO E LOGIN
 // ============================================================
 
-document.querySelectorAll(".toggle-link").forEach((botao) => {
+document.querySelectorAll(".toggle-link:not(#mfa-cancelar)").forEach((botao) => {
 
     botao.addEventListener("click", () => {
 
@@ -118,6 +134,44 @@ document.querySelectorAll(".toggle-link").forEach((botao) => {
     });
 
 });
+
+
+// ============================================================
+// 04-A — AVISO APÓS DESATIVAR A VERIFICAÇÃO EM DUAS ETAPAS
+//
+// seguranca.html redireciona para index.html?aviso=2fa-desativado
+// quando o Firebase encerra a sessão após unenroll().
+// ============================================================
+
+(function exibirAvisoDaUrl() {
+
+    const parametros = new URLSearchParams(window.location.search);
+
+    if (parametros.get("aviso") !== "2fa-desativado") return;
+
+    if (cadastroBox && loginBox) {
+        cadastroBox.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+    }
+
+    mostrarMensagem(
+        mensagemLogin,
+        "A verificação em duas etapas foi desativada e sua sessão " +
+        "foi encerrada por segurança. Entre novamente com e-mail e " +
+        "senha. Se o código ainda for pedido, a desativação não foi " +
+        "concluída: entre com o código e tente de novo.",
+        "sucesso"
+    );
+
+    // Remove o parâmetro para o aviso não reaparecer ao recarregar
+    parametros.delete("aviso");
+    const consulta = parametros.toString();
+    window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + (consulta ? `?${consulta}` : "") + window.location.hash
+    );
+})();
 
 
 // ============================================================
@@ -505,6 +559,16 @@ if (formLogin) {
 
             } catch (erro) {
 
+                // Conta com Google Authenticator ativado:
+                // senha correta, falta o código TOTP.
+
+                if (
+                    erro.code === "auth/multi-factor-auth-required"
+                    && iniciarEtapaMfa(erro)
+                ) {
+                    return;
+                }
+
                 console.error(
                     "COJURIS — Erro no login:",
                     erro.code || erro.message
@@ -653,6 +717,231 @@ if (botaoRecuperar) {
                     "Esqueci minha senha";
             }
 
+        }
+    );
+}
+
+
+// ============================================================
+// 10 — VERIFICAÇÃO EM DUAS ETAPAS (GOOGLE AUTHENTICATOR)
+//
+// O Firebase só conclui o login depois que o código
+// de 6 dígitos for validado no servidor. Nada aqui
+// depende apenas do navegador.
+// ============================================================
+
+function exibirEtapaMfa(exibir) {
+
+    if (!mfaBox || !loginBox) return;
+
+    mfaBox.classList.toggle("hidden", !exibir);
+
+    loginBox.classList.toggle("hidden", exibir);
+
+    if (cadastroBox) cadastroBox.classList.add("hidden");
+}
+
+
+function encerrarEtapaMfa() {
+
+    resolverMfa = null;
+
+    dicaTotp = null;
+
+    if (formMfa) formMfa.reset();
+
+    limparMensagem(mensagemMfa);
+
+    exibirEtapaMfa(false);
+}
+
+
+// Retorna true quando a etapa do código foi aberta.
+
+function iniciarEtapaMfa(erro) {
+
+    if (!mfaBox) return false;
+
+    const resolver = getMultiFactorResolver(auth, erro);
+
+    const dica = resolver.hints.find(
+        (item) =>
+            item.factorId === TotpMultiFactorGenerator.FACTOR_ID
+    );
+
+    if (!dica) {
+
+        mostrarMensagem(
+            mensagemLogin,
+            "Sua conta exige um segundo fator que não é " +
+            "suportado neste portal. Fale com a administração.",
+            "erro"
+        );
+
+        return true;
+    }
+
+    resolverMfa = resolver;
+
+    dicaTotp = dica;
+
+    limparMensagem(mensagemLogin);
+
+    limparMensagem(mensagemMfa);
+
+    exibirEtapaMfa(true);
+
+    campoCodigoMfa?.focus();
+
+    return true;
+}
+
+
+// Manter somente dígitos no campo do código
+
+if (campoCodigoMfa) {
+
+    campoCodigoMfa.addEventListener("input", () => {
+
+        campoCodigoMfa.value = campoCodigoMfa.value
+            .replace(/\D/g, "")
+            .slice(0, 6);
+    });
+}
+
+
+if (botaoCancelarMfa) {
+
+    botaoCancelarMfa.addEventListener("click", () => {
+
+        encerrarEtapaMfa();
+
+        document.getElementById("login-senha")?.focus();
+    });
+}
+
+
+if (formMfa) {
+
+    formMfa.addEventListener(
+        "submit",
+        async (evento) => {
+
+            evento.preventDefault();
+
+            const codigo = campoCodigoMfa.value.trim();
+
+            const botao = formMfa.querySelector(
+                'button[type="submit"]'
+            );
+
+            limparMensagem(mensagemMfa);
+
+            if (!resolverMfa || !dicaTotp) {
+
+                encerrarEtapaMfa();
+
+                mostrarMensagem(
+                    mensagemLogin,
+                    "Sua sessão de verificação expirou. " +
+                    "Entre novamente com e-mail e senha.",
+                    "erro"
+                );
+
+                return;
+            }
+
+            if (!/^\d{6}$/.test(codigo)) {
+
+                mostrarMensagem(
+                    mensagemMfa,
+                    "Digite os 6 números exibidos no Google Authenticator.",
+                    "erro"
+                );
+
+                campoCodigoMfa.focus();
+
+                return;
+            }
+
+            if (botao.disabled) return;
+
+            botao.disabled = true;
+
+            botao.textContent = "Verificando...";
+
+            try {
+
+                const asseguracao =
+                    TotpMultiFactorGenerator.assertionForSignIn(
+                        dicaTotp.uid,
+                        codigo
+                    );
+
+                const credencial =
+                    await resolverMfa.resolveSignIn(asseguracao);
+
+                resolverMfa = null;
+
+                dicaTotp = null;
+
+                await redirecionarUsuario(credencial.user);
+
+            } catch (erro) {
+
+                console.error(
+                    "COJURIS — Erro na verificação em duas etapas:",
+                    erro.code || erro.message
+                );
+
+                const sessaoExpirada = [
+                    "auth/code-expired",
+                    "auth/missing-multi-factor-session",
+                    "auth/invalid-multi-factor-session",
+                    "auth/totp-challenge-timeout"
+                ];
+
+                if (sessaoExpirada.includes(erro.code)) {
+
+                    encerrarEtapaMfa();
+
+                    mostrarMensagem(
+                        mensagemLogin,
+                        "O tempo para informar o código expirou. " +
+                        "Entre novamente com e-mail e senha.",
+                        "erro"
+                    );
+
+                    return;
+                }
+
+                let texto =
+                    "Código inválido ou expirado. Confira o " +
+                    "Google Authenticator e tente novamente.";
+
+                if (erro.code === "auth/too-many-requests") {
+
+                    texto =
+                        "Muitas tentativas. Aguarde alguns " +
+                        "minutos antes de tentar de novo.";
+
+                } else if (erro.code === "permission-denied") {
+
+                    texto =
+                        "Autenticação realizada, mas não foi " +
+                        "possível verificar suas permissões.";
+                }
+
+                mostrarMensagem(mensagemMfa, texto, "erro");
+
+                campoCodigoMfa.select();
+
+            } finally {
+
+                botao.disabled = false;
+
+                botao.textContent = "Verificar e entrar";
+            }
         }
     );
 }

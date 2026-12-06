@@ -1,0 +1,14 @@
+{
+  "name": "cojuris-autenticador-2fa",
+  "private": true,
+  "type": "module",
+  "description": "Scripts administrativos do Google Authenticator (TOTP) no Firebase da COJURIS: habilitar e remover fator em caso de perda do celular.",
+  "scripts": {
+    "ativar": "node ativar.mjs",
+    "status": "node ativar.mjs --status",
+    "remover": "node remover-2fa.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
