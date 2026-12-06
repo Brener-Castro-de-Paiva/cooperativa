@@ -119,6 +119,9 @@ function atualizarBotoes() {
 
     el("botao-atualizar-painel").disabled =
         !usuarioAtual || ocupado;
+
+    el("botao-trocar-conta").disabled =
+        !usuarioAtual || ocupado || saindo;
 }
 
 // ============================================================
@@ -146,10 +149,16 @@ async function carregarPainel(usuario, versao) {
         }
 
         if (!documento.exists()) {
+            preencher(
+                "painel-conta-atual",
+                usuario.email || "conta autenticada"
+            );
+
             el("painel-sem-cadastro").hidden = false;
 
             informar(
-                "Não encontramos uma solicitação profissional vinculada a esta conta."
+                "Não foi encontrado credenciamento para a conta atual. " +
+                "Se você já se cadastrou, escolha Entrar com outra conta."
             );
 
             return;
@@ -346,8 +355,15 @@ el("botao-atualizar-painel").addEventListener(
 );
 
 // ============================================================
-// 06 — ENCERRAR SESSÃO
+// 06 — TROCAR CONTA E ENCERRAR SESSÃO
 // ============================================================
+
+// Reutiliza o mesmo procedimento seguro de encerramento.
+// Após sair, a página de acesso exibe e-mail e senha.
+el("botao-trocar-conta").addEventListener(
+    "click",
+    () => el("botao-sair-parceiro").click()
+);
 
 el("botao-sair-parceiro").addEventListener(
     "click",
