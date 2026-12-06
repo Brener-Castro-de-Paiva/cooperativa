@@ -1,0 +1,150 @@
+
+/* ============================================================
+   COJURIS — RESPONSIVIDADE
+   ARQUIVO: parceiros/css/responsivo.css
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    .apresentacao-conteudo {
+        grid-template-columns: 1fr;
+        gap: 35px;
+        min-height: auto;
+        padding-top: 75px;
+        padding-bottom: 75px;
+    }
+
+    .apresentacao-detalhe {
+        display: none;
+    }
+
+    .participacao-conteudo {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .participacao-status {
+        width: 100%;
+        max-width: 350px;
+    }
+
+    /* Navegação móvel */
+
+    .menu-alternar {
+        display: flex;
+    }
+
+    .navegacao {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+
+        padding: 12px 24px 20px;
+
+        background: #ffffff;
+        border-bottom: 1px solid var(--cor-borda);
+
+        box-shadow: 0 15px 25px rgba(16, 55, 71, 0.07);
+    }
+
+    .navegacao.aberto {
+        display: flex;
+    }
+
+    .navegacao > a {
+        padding: 13px 6px;
+    }
+
+    .navegacao .navegacao-voltar {
+        margin-top: 10px;
+        text-align: center;
+    }
+
+    .etapas-lista {
+        gap: 22px;
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .container {
+        width: calc(100% - 36px);
+    }
+
+    .cabecalho-conteudo {
+        min-height: 73px;
+    }
+
+    .marca-simbolo {
+        width: 37px;
+        height: 37px;
+    }
+
+    .marca-identidade strong {
+        font-size: 1.06rem;
+    }
+
+    .marca-identidade small {
+        font-size: 0.62rem;
+    }
+
+    .secao {
+        padding: 65px 0;
+    }
+
+    .apresentacao-conteudo {
+        padding-top: 70px;
+        padding-bottom: 75px;
+    }
+
+    .apresentacao h1 {
+        font-size: clamp(2.25rem, 9vw, 3rem);
+    }
+
+    .apresentacao-descricao {
+        font-size: 0.98rem;
+    }
+
+    .apresentacao-acoes {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .apresentacao-acoes .botao {
+        width: 100%;
+    }
+
+    .especialidades-lista,
+    .etapas-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .etapas-lista {
+        gap: 30px;
+    }
+
+    .etapa-numero {
+        margin-bottom: 15px;
+    }
+
+    .participacao {
+        padding: 65px 0;
+    }
+
+    .rodape-conteudo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .rodape-navegacao {
+        flex-direction: column;
+        gap: 12px;
+    }
+}

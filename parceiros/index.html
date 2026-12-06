@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <!-- ==================================================
+         COJURIS — PORTAL DE PROFISSIONAIS PARCEIROS
+         ARQUIVO: parceiros/index.html
+
+         Página inicial pública e independente.
+
+         Princípios:
+         - Clareza e simplicidade
+         - Identidade institucional
+         - Navegação intuitiva
+         - Responsividade
+         - Preparação para módulos futuros
+         ================================================== -->
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#103747"
+    >
+
+    <meta
+        name="description"
+        content="Conheça a Rede de Profissionais Parceiros da COJURIS. Um ambiente de colaboração entre especialistas e a advocacia."
+    >
+
+    <title>
+        Profissionais Parceiros | COJURIS
+    </title>
+
+    <!-- Fontes -->
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Estilos modulares -->
+
+    <link
+        rel="stylesheet"
+        href="./css/base.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="./css/componentes.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="./css/paginas/index.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="./css/responsivo.css"
+    >
+
+</head>
+
+<body>
+
+    <!-- ==================================================
+         01 — CABEÇALHO
+         ================================================== -->
+
+    <header class="cabecalho">
+
+        <div class="container cabecalho-conteudo">
+
+            <a
+                class="marca"
+                href="./index.html"
+                aria-label="COJURIS - início do Portal de Parceiros"
+            >
+
+                <span
+                    class="marca-simbolo"
+                    aria-hidden="true"
+                >
+                    ◈
+                </span>
+
+                <span class="marca-identidade">
+
+                    <strong>COJURIS</strong>
+
+                    <small>Profissionais Parceiros</small>
+
+                </span>
+
+            </a>
+
+            <!-- Menu mobile -->
+
+            <button
+                class="menu-alternar"
+                type="button"
+                aria-label="Abrir menu"
+                aria-controls="menu-principal"
+                aria-expanded="false"
+            >
+
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </button>
+
+            <!-- Navegação -->
+
+            <nav
+                class="navegacao"
+                id="menu-principal"
+                aria-label="Navegação principal"
+            >
+
+                <a
+                    href="#inicio"
+                    aria-current="page"
+                >
+                    Início
+                </a>
+
+                <a href="#como-funciona">
+                    Como funciona
+                </a>
+
+                <a href="#especialidades">
+                    Especialidades
+                </a>
+
+                <a
+                    class="navegacao-voltar"
+                    href="../index.html"
+                >
+                    Voltar à COJURIS
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <main>
+
+        <!-- ==================================================
+             02 — APRESENTAÇÃO PRINCIPAL
+             ================================================== -->
+
+        <section
+            class="apresentacao"
+            id="inicio"
+            aria-labelledby="titulo-principal"
+        >
+
+            <div class="container apresentacao-conteudo">
+
+                <div class="apresentacao-texto">
+
+                    <p class="sobretitulo">
+                        REDE PROFISSIONAL COJURIS
+                    </p>
+
+                    <h1 id="titulo-principal">
+
+                        Seu conhecimento.
+                        <span>Novas oportunidades.</span>
+
+                    </h1>
+
+                    <p class="apresentacao-descricao">
+
+                        Uma rede que aproxima profissionais
+                        especializados das necessidades
+                        técnicas da advocacia.
+
+                        Compartilhe sua experiência
+                        e faça parte de um ambiente
+                        de colaboração profissional.
+
+                    </p>
+
+                    <div class="apresentacao-acoes">
+
+                        <a
+                            class="botao botao-primario"
+                            href="#participar"
+                        >
+                            Quero ser parceiro
+
+                            <span aria-hidden="true">
+                                ↗
+                            </span>
+                        </a>
+
+                        <a
+                            class="botao botao-secundario"
+                            href="#como-funciona"
+                        >
+                            Conhecer a proposta
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="apresentacao-detalhe"
+                    aria-hidden="true"
+                >
+
+                    <span class="detalhe-circulo detalhe-um"></span>
+                    <span class="detalhe-circulo detalhe-dois"></span>
+                    <span class="detalhe-circulo detalhe-tres"></span>
+
+                    <div class="detalhe-centro">
+                        COJURIS
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             03 — ESPECIALIDADES
+             ================================================== -->
+
+        <section
+            class="secao especialidades"
+            id="especialidades"
+            aria-labelledby="titulo-especialidades"
+        >
+
+            <div class="container">
+
+                <div class="secao-cabecalho">
+
+                    <p class="sobretitulo">
+                        ÁREAS PROFISSIONAIS
+                    </p>
+
+                    <h2 id="titulo-especialidades">
+                        Diferentes especialidades.
+                        Uma rede.
+                    </h2>
+
+                    <p>
+
+                        A COJURIS pretende reunir profissionais
+                        de diferentes áreas para oferecer
+                        suporte técnico à advocacia.
+
+                    </p>
+
+                </div>
+
+                <div class="especialidades-lista">
+
+                    <div class="especialidade">
+                        <span>01</span>
+                        <h3>Contabilidade e cálculos</h3>
+                        <p>Cálculos e análises financeiras.</p>
+                    </div>
+
+                    <div class="especialidade">
+                        <span>02</span>
+                        <h3>Perícias</h3>
+                        <p>Laudos e assistência técnica.</p>
+                    </div>
+
+                    <div class="especialidade">
+                        <span>03</span>
+                        <h3>Tecnologia</h3>
+                        <p>Sistemas e segurança digital.</p>
+                    </div>
+
+                    <div class="especialidade">
+                        <span>04</span>
+                        <h3>Engenharia e avaliações</h3>
+                        <p>Vistorias e avaliações técnicas.</p>
+                    </div>
+
+                </div>
+
+                <p class="especialidades-observacao">
+                    Outras especialidades poderão ser incluídas
+                    conforme o desenvolvimento da rede.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             04 — COMO FUNCIONA
+             ================================================== -->
+
+        <section
+            class="secao funcionamento"
+            id="como-funciona"
+            aria-labelledby="titulo-funcionamento"
+        >
+
+            <div class="container">
+
+                <div class="secao-cabecalho">
+
+                    <p class="sobretitulo">
+                        PARTICIPAÇÃO
+                    </p>
+
+                    <h2 id="titulo-funcionamento">
+                        Como vai funcionar
+                    </h2>
+
+                    <p>
+                        Um processo simples de credenciamento
+                        e colaboração.
+                    </p>
+
+                </div>
+
+                <ol class="etapas-lista">
+
+                    <li>
+
+                        <span class="etapa-numero">
+                            01
+                        </span>
+
+                        <div>
+
+                            <h3>Cadastro</h3>
+
+                            <p>
+                                O profissional apresenta
+                                suas informações e especialidades.
+                            </p>
+
+                        </div>
+
+                    </li>
+
+                    <li>
+
+                        <span class="etapa-numero">
+                            02
+                        </span>
+
+                        <div>
+
+                            <h3>Análise</h3>
+
+                            <p>
+                                A administração avalia
+                                os dados e a documentação.
+                            </p>
+
+                        </div>
+
+                    </li>
+
+                    <li>
+
+                        <span class="etapa-numero">
+                            03
+                        </span>
+
+                        <div>
+
+                            <h3>Oportunidades</h3>
+
+                            <p>
+                                Profissionais credenciados
+                                poderão receber solicitações
+                                compatíveis com sua área.
+                            </p>
+
+                        </div>
+
+                    </li>
+
+                </ol>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             05 — CONVITE AO CREDENCIAMENTO
+
+             O cadastro real será desenvolvido em etapa futura.
+             Nenhuma informação é coletada nesta página.
+             ================================================== -->
+
+        <section
+            class="participacao"
+            id="participar"
+            aria-labelledby="titulo-participacao"
+        >
+
+            <div class="container participacao-conteudo">
+
+                <div>
+
+                    <p class="sobretitulo">
+                        FAÇA PARTE
+                    </p>
+
+                    <h2 id="titulo-participacao">
+                        Sua especialidade tem espaço aqui.
+                    </h2>
+
+                    <p>
+
+                        Estamos preparando o ambiente
+                        de credenciamento da Rede de
+                        Profissionais Parceiros.
+
+                    </p>
+
+                </div>
+
+                <div class="participacao-status">
+
+                    <span class="status-indicador"></span>
+
+                    <strong>
+                        Credenciamento em preparação
+                    </strong>
+
+                    <small>
+                        O formulário será disponibilizado
+                        em uma próxima etapa.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==================================================
+         06 — RODAPÉ
+         ================================================== -->
+
+    <footer class="rodape">
+
+        <div class="container rodape-conteudo">
+
+            <div class="rodape-identidade">
+
+                <strong>COJURIS</strong>
+
+                <span>
+                    Rede de Profissionais Parceiros
+                </span>
+
+            </div>
+
+            <div class="rodape-navegacao">
+
+                <a href="../index.html">
+                    Site institucional
+                </a>
+
+                <a href="../portal/index.html">
+                    Portal do Cooperado
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="container rodape-inferior">
+
+            <small>
+                © 2026 COJURIS.
+                Todos os direitos reservados.
+            </small>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ==================================================
+         07 — SCRIPT DA PÁGINA
+         ================================================== -->
+
+    <script
+        type="module"
+        src="./js/paginas/index.js"
+    ></script>
+
+</body>
+</html>

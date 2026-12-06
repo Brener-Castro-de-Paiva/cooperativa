@@ -1,0 +1,247 @@
+
+/* ============================================================
+   COJURIS — COMPONENTES COMPARTILHADOS
+   ARQUIVO: parceiros/css/componentes.css
+   ============================================================ */
+
+
+/* ============================================================
+   01 — CABEÇALHO
+   ============================================================ */
+
+.cabecalho {
+    position: relative;
+    z-index: 20;
+
+    background: var(--cor-branco);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.cabecalho-conteudo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 84px;
+    gap: 30px;
+}
+
+
+/* ============================================================
+   02 — MARCA
+   ============================================================ */
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    flex-shrink: 0;
+}
+
+.marca-simbolo {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 11px;
+
+    background: var(--cor-primaria);
+    color: #76e3d6;
+
+    font-size: 1.6rem;
+}
+
+.marca-identidade {
+    display: flex;
+    flex-direction: column;
+}
+
+.marca-identidade strong {
+    font-family: var(--fonte-titulos);
+    font-size: 1.2rem;
+    letter-spacing: 0.07em;
+    line-height: 1.15;
+}
+
+.marca-identidade small {
+    margin-top: 3px;
+
+    color: var(--cor-texto-suave);
+    font-size: 0.69rem;
+}
+
+
+/* ============================================================
+   03 — NAVEGAÇÃO
+   ============================================================ */
+
+.navegacao {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.navegacao > a {
+    color: var(--cor-texto-suave);
+
+    font-size: 0.87rem;
+    font-weight: 600;
+
+    transition: color var(--transicao);
+}
+
+.navegacao > a:hover,
+.navegacao > a[aria-current="page"] {
+    color: var(--cor-primaria);
+}
+
+.navegacao .navegacao-voltar {
+    padding: 10px 15px;
+
+    color: var(--cor-primaria);
+
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+}
+
+.navegacao .navegacao-voltar:hover {
+    border-color: var(--cor-destaque);
+}
+
+
+/* ============================================================
+   04 — BOTÕES
+   ============================================================ */
+
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    min-height: 48px;
+    padding: 12px 22px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    text-align: center;
+
+    transition:
+        background var(--transicao),
+        border-color var(--transicao),
+        color var(--transicao),
+        transform var(--transicao);
+}
+
+.botao-primario {
+    color: #ffffff;
+    background: var(--cor-primaria);
+}
+
+.botao-primario:hover {
+    background: var(--cor-primaria-clara);
+    transform: translateY(-2px);
+}
+
+.botao-secundario {
+    color: var(--cor-primaria);
+    background: #ffffff;
+    border-color: var(--cor-borda);
+}
+
+.botao-secundario:hover {
+    border-color: var(--cor-destaque);
+}
+
+
+/* ============================================================
+   05 — MENU MOBILE
+   ============================================================ */
+
+.menu-alternar {
+    display: none;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+    width: 43px;
+    height: 43px;
+
+    border: 1px solid var(--cor-borda);
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.menu-alternar span {
+    display: block;
+
+    width: 19px;
+    height: 2px;
+
+    border-radius: 2px;
+    background: var(--cor-primaria);
+}
+
+
+/* ============================================================
+   06 — RODAPÉ
+   ============================================================ */
+
+.rodape {
+    background: #f8fafa;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.rodape-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+
+    padding-top: 36px;
+    padding-bottom: 36px;
+}
+
+.rodape-identidade {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rodape-identidade strong {
+    font-family: var(--fonte-titulos);
+    font-size: 1.1rem;
+    letter-spacing: 0.06em;
+}
+
+.rodape-identidade span,
+.rodape-navegacao,
+.rodape-inferior {
+    color: var(--cor-texto-suave);
+    font-size: 0.8rem;
+}
+
+.rodape-navegacao {
+    display: flex;
+    gap: 24px;
+}
+
+.rodape-navegacao a:hover {
+    color: var(--cor-destaque);
+}
+
+.rodape-inferior {
+    padding-top: 17px;
+    padding-bottom: 24px;
+
+    border-top: 1px solid var(--cor-borda);
+}
