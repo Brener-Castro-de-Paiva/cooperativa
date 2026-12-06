@@ -1,0 +1,229 @@
+/* ============================================================
+   COJURIS — ADMINISTRAÇÃO EM TABELAS
+   Escopo isolado: portal/admin.html
+   Não altera regras de autenticação e moderação.
+   ============================================================ */
+
+.admin-page .admin-indicadores {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 16px 0 25px;
+    border: 1px solid #dce8eb;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.admin-page .admin-indicadores .indicador-card {
+    flex: 1 1 150px;
+    min-width: 0;
+    border: 0;
+    border-right: 1px solid #e5ecee;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 14px 18px;
+    background: transparent;
+}
+.admin-page .admin-indicadores .indicador-card:last-child { border-right: 0; }
+.admin-page .admin-indicadores .indicador-card strong { font-size: 1.25rem; }
+
+.admin-page .admin-tabela-rolagem {
+    overflow-x: auto;
+    width: 100%;
+    border: 1px solid #dce8eb;
+    border-radius: 10px;
+    background: #fff;
+}
+.admin-page .admin-tabela-interessados {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 780px;
+    text-align: left;
+    font-size: .88rem;
+}
+
+.admin-page .admin-tabela-interessados th {
+    padding: 13px 14px;
+    background: #f5f8f9;
+    color: #596f7b;
+    font-weight: 700;
+    font-size: .76rem;
+    white-space: nowrap;
+    border-bottom: 1px solid #dce8eb;
+}
+
+.admin-page .admin-lista {
+    display: table-row-group !important;
+    grid-template-columns: none !important;
+    gap: 0 !important;
+    overflow: visible;
+}
+
+.admin-page .admin-tabela-interessados td {
+    padding: 13px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e9eff1;
+}
+
+.admin-page .admin-tabela-linha:hover {
+    background: #f8fbfb;
+}
+
+.admin-page .admin-tabela-interessados td:first-child,
+.admin-page .admin-tabela-interessados th:first-child {
+    width: 80px;
+    text-align: center;
+}
+
+.admin-page .admin-tabela-nome {
+    display: block;
+    color: #173a4c;
+    font-size: .88rem;
+}
+.admin-page .admin-tabela-email {
+    display: block;
+    color: #657d89;
+    margin-top: 2px;
+    font-size: .76rem;
+    overflow-wrap: anywhere;
+}
+.admin-page .admin-tabela-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #edf1f2;
+    color: #546a73;
+    font-weight: 600;
+    font-size: .75rem;
+    white-space: nowrap;
+}
+.admin-page .admin-tabela-status.status-pendente {
+    background: #fff4dc; color: #805d19;
+}
+.admin-page .admin-tabela-status.status-aprovado {
+    background: #e4f2ed; color: #176c57;
+}
+.admin-page .admin-tabela-status.status-rejeitado {
+    background: #f7e9e9; color: #8c4040;
+}
+
+.admin-page .admin-tabela-abrir {
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 1px solid #bed8d6;
+    border-radius: 7px;
+    background: #f2faf8;
+    color: #136d69;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.admin-page .admin-tabela-abrir:hover {
+    border-color: #118d8c;
+    background: #e3f4f0;
+}
+
+.admin-page .admin-tabela-detalhes[hidden] {
+    display: none !important;
+}
+.admin-page .admin-tabela-detalhes td {
+    background: #f8fbfc;
+    padding: 20px 24px;
+}
+.admin-page .admin-tabela-detalhes td:first-child {
+    text-align: left;
+}
+.admin-page .admin-detalhes-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+.admin-page .admin-detalhes-dados {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 7px 25px;
+    flex: 1 1 450px;
+}
+.admin-page .admin-detalhes-dados p {
+    margin: 0;
+    color: #516b77;
+    font-size: .84rem;
+    overflow-wrap: anywhere;
+}
+.admin-page .admin-detalhes-dados strong {
+    color: #203e4c;
+}
+.admin-page .admin-acoes-tabela {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+    flex: 0 1 310px;
+}
+.admin-page .admin-acoes-tabela button {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: .79rem;
+}
+
+.admin-page .admin-tabela-vazio {
+    text-align: center !important;
+    color: #718793;
+    padding: 28px 15px !important;
+}
+
+.admin-page .admin-paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 2px 0;
+    color: #607986;
+    font-size: .8rem;
+}
+.admin-page .admin-paginacao-controles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.admin-page .admin-paginacao button,
+.admin-page .admin-paginacao select {
+    border: 1px solid #dce8eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #254b5a;
+    font: inherit;
+    min-height: 35px;
+    padding: 6px 10px;
+}
+.admin-page .admin-paginacao button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+    .admin-page .admin-indicadores .indicador-card {
+        flex-basis: 50%;
+        border-bottom: 1px solid #e5ecee;
+    }
+    .admin-page .admin-detalhes-dados {
+        grid-template-columns: 1fr;
+    }
+    .admin-page .admin-tabela-detalhes td {
+        padding: 14px 16px;
+    }
+    .admin-page .admin-paginacao {
+        align-items: flex-start;
+    }
+}
+
+/* Os estilos da moderação atual permanecem intactos.
+   A migração desse módulo exige revisão própria de
+   consultas, autoria e exclusão de comentários. */
