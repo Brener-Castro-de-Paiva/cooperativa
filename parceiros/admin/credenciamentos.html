@@ -166,6 +166,7 @@
                                     <option value="pendente">Pendente</option>
                                     <option value="em_analise">Em análise</option>
                                     <option value="aprovado">Aprovado</option>
+                                    <option value="suspenso">Suspenso</option>
                                     <option value="complementacao">Complementação</option>
                                     <option value="indeferido">Indeferido</option>
                                 </select>
@@ -293,11 +294,22 @@
                         As decisões são registradas no Firestore. Confira os dados
                         e a documentação profissional antes de aprovar ou indeferir.
                     </p>
+                    <div id="adm-suspensao-info" class="adm-suspensao-info" hidden>
+                        <strong>Última suspensão</strong>
+                        <p>Motivo: <span id="adm-suspensao-motivo">—</span></p>
+                        <p>Data: <span id="adm-suspensao-data">—</span></p>
+                    </div>
+                    <div id="adm-historico" class="adm-historico" hidden>
+                        <strong>Histórico de decisões</strong>
+                        <ul id="adm-historico-lista"></ul>
+                    </div>
                     <div id="adm-decisoes" class="adm-decisoes">
                         <button type="button" id="adm-aprovar" class="adm-botao-decidir">Aprovar</button>
                         <button type="button" id="adm-analisar" class="adm-botao-discreto">Em análise</button>
                         <button type="button" id="adm-complementar" class="adm-botao-discreto">Solicitar complementação</button>
                         <button type="button" id="adm-indeferir" class="adm-botao-discreto">Indeferir</button>
+                        <button type="button" id="adm-suspender" class="adm-botao-suspender" hidden>Suspender registro</button>
+                        <button type="button" id="adm-reativar" class="adm-botao-decidir" hidden>Reativar registro</button>
                         <button type="button" id="adm-excluir" class="adm-botao-excluir">Excluir registro</button>
                     </div>
                 </section>
