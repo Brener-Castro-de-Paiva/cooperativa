@@ -1,0 +1,59 @@
+/* COJURIS — controles operacionais dos parceiros.
+   Não interfere no painel administrativo dos cooperados. */
+
+.adm-estrutura[hidden], .adm-acesso-status[hidden],
+.adm-decisoes button[hidden] { display: none !important; }
+
+.adm-acesso-status {
+    width: min(520px, calc(100% - 32px));
+    margin: 15vh auto 24px;
+    padding: 26px 28px;
+    border: 1px solid #dce8e7;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #173947;
+    box-shadow: 0 12px 26px rgba(12, 51, 62, .05);
+}
+.adm-acesso-status strong { font-size: 1.05rem; }
+.adm-acesso-status p { line-height: 1.6; color: #637880; }
+.adm-acesso-status a { color: #147e77; font-weight: 600; }
+
+.adm-aviso #atualizar-credenciamentos {
+    margin-top: 12px;
+}
+.adm-decisoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #e3e9e9;
+}
+.adm-decisoes button {
+    min-height: 38px;
+    padding: 9px 14px;
+    font: inherit;
+    font-size: .83rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.adm-botao-decidir {
+    background: #158d85;
+    color: #fff;
+    border: 1px solid #158d85;
+}
+.adm-botao-excluir {
+    color: #904044;
+    background: #fff;
+    border: 1px solid #e7cdd0;
+    margin-left: auto;
+}
+.adm-decisoes button:disabled { opacity: .45; cursor: not-allowed; }
+.adm-botao-decidir:hover:not(:disabled) { background: #11766f; }
+.adm-botao-excluir:hover:not(:disabled) { background: #fff3f4; }
+
+@media (max-width: 650px) {
+    .adm-decisoes button { flex: 1 1 140px; }
+    .adm-botao-excluir { margin-left: 0; }
+}
