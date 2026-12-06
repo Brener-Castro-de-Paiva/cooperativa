@@ -1,0 +1,374 @@
+
+/* ==========================================================
+   COJURIS — ADMINISTRAÇÃO
+   Arquivo: parceiros/css/admin/layout.css
+   ========================================================== */
+
+:root {
+    --adm-lateral: 248px;
+    --adm-topo: 64px;
+
+    --adm-fundo: #f7f9f9;
+    --adm-branco: #ffffff;
+    --adm-azul: #103747;
+    --adm-turquesa: #158d85;
+
+    --adm-texto: #233b45;
+    --adm-suave: #6d8088;
+    --adm-borda: #e3e9e9;
+}
+
+.adm-pagina {
+    margin: 0;
+    background: var(--adm-fundo);
+    color: var(--adm-texto);
+}
+
+.adm-estrutura {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ACESSIBILIDADE */
+
+.adm-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.adm-pular {
+    position: fixed;
+    top: -100px;
+    left: 15px;
+    z-index: 200;
+    padding: 12px 16px;
+    background: white;
+}
+
+.adm-pular:focus {
+    top: 10px;
+}
+
+/* MENU LATERAL */
+
+.adm-lateral {
+    position: sticky;
+    top: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    width: var(--adm-lateral);
+    height: 100vh;
+    flex-shrink: 0;
+
+    background: var(--adm-branco);
+    border-right: 1px solid var(--adm-borda);
+}
+
+.adm-marca {
+    display: flex;
+    align-items: center;
+    min-height: 86px;
+    padding: 0 23px;
+    border-bottom: 1px solid var(--adm-borda);
+}
+
+.adm-marca-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.adm-marca-simbolo {
+    display: grid;
+    place-items: center;
+
+    width: 37px;
+    height: 37px;
+
+    border-radius: 9px;
+    background: var(--adm-azul);
+    color: #83e5d9;
+
+    font-size: 23px;
+}
+
+.adm-marca-link > span:last-child {
+    display: flex;
+    flex-direction: column;
+}
+
+.adm-marca-link strong {
+    font-family: var(--fonte-titulos);
+    font-size: 1.08rem;
+    letter-spacing: 0.055em;
+}
+
+.adm-marca-link small {
+    color: var(--adm-suave);
+    font-size: 0.68rem;
+}
+
+/* NAVEGAÇÃO */
+
+.adm-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    padding: 23px 13px;
+}
+
+.adm-menu-titulo {
+    margin: 0 10px 12px;
+
+    color: var(--adm-suave);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.adm-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 43px;
+    padding: 9px 13px;
+
+    border-radius: 8px;
+
+    color: #536a73;
+    font-size: 0.88rem;
+    font-weight: 500;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+a.adm-menu-item:hover {
+    background: #edf4f3;
+    color: var(--adm-azul);
+}
+
+.adm-menu-item.ativo {
+    background: #e6f3f1;
+    color: #116d68;
+    font-weight: 700;
+}
+
+.adm-menu-item.indisponivel {
+    color: #91a0a5;
+    cursor: default;
+}
+
+.adm-menu-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    font-size: 17px;
+}
+
+.adm-lateral-rodape {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 11px;
+
+    margin-top: auto;
+    padding: 22px;
+
+    border-top: 1px solid var(--adm-borda);
+}
+
+.adm-lateral-rodape a {
+    color: var(--adm-azul);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.adm-lateral-rodape a:hover {
+    text-decoration: underline;
+}
+
+.adm-lateral-rodape small {
+    color: var(--adm-suave);
+    font-size: 0.72rem;
+}
+
+/* ÁREA CENTRAL */
+
+.adm-principal {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* BARRA SUPERIOR */
+
+.adm-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    height: var(--adm-topo);
+    padding: 0 34px;
+
+    background: white;
+    border-bottom: 1px solid var(--adm-borda);
+}
+
+.adm-topo-inicio,
+.adm-topo-direita {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.adm-topo-identificacao {
+    color: var(--adm-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.adm-ambiente {
+    padding: 5px 10px;
+
+    border: 1px solid #cce3df;
+    border-radius: 6px;
+
+    background: #f1f8f6;
+    color: #317970;
+
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.adm-botao-menu {
+    display: none;
+}
+
+/* CONTEÚDO */
+
+.adm-conteudo {
+    width: min(100%, 1250px);
+    margin: 0 auto;
+    padding: 42px 38px 65px;
+    flex: 1;
+}
+
+.adm-introducao {
+    margin-bottom: 30px;
+}
+
+.adm-sobretitulo {
+    margin-bottom: 8px;
+
+    color: var(--adm-turquesa);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.adm-introducao h1 {
+    margin-bottom: 9px;
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+}
+
+.adm-introducao p:last-child {
+    margin-bottom: 0;
+    color: var(--adm-suave);
+    font-size: 0.94rem;
+}
+
+/* AVISO */
+
+.adm-aviso {
+    padding: 17px 20px;
+    margin-bottom: 34px;
+
+    background: #edf5f4;
+    border-left: 3px solid var(--adm-turquesa);
+    border-radius: 0 7px 7px 0;
+}
+
+.adm-aviso strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.88rem;
+}
+
+.adm-aviso p {
+    margin: 0;
+    color: #5a737b;
+    font-size: 0.84rem;
+}
+
+/* SEÇÃO */
+
+.adm-secao {
+    margin-bottom: 35px;
+}
+
+.adm-secao-cabecalho {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.adm-secao-cabecalho h2,
+.adm-proxima-etapa h2 {
+    margin-bottom: 5px;
+    font-size: 1.13rem;
+}
+
+.adm-secao-cabecalho p,
+.adm-proxima-etapa p {
+    margin: 0;
+    color: var(--adm-suave);
+    font-size: 0.84rem;
+}
+
+/* PRÓXIMA ETAPA */
+
+.adm-proxima-etapa {
+    padding-top: 23px;
+    border-top: 1px solid var(--adm-borda);
+}
+
+.adm-proxima-etapa p {
+    max-width: 670px;
+}
+
+/* RODAPÉ */
+
+.adm-rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 18px 38px;
+
+    color: var(--adm-suave);
+    background: #ffffff;
+    border-top: 1px solid var(--adm-borda);
+
+    font-size: 0.75rem;
+}
+
+/* O OVERLAY FICA OCULTO POR PADRÃO */
+
+.adm-sobreposicao[hidden] {
+    display: none !important;
+}

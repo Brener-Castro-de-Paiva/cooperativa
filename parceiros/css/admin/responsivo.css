@@ -1,0 +1,106 @@
+
+/* ==========================================================
+   COJURIS — ADMINISTRAÇÃO RESPONSIVA
+   Arquivo: parceiros/css/admin/responsivo.css
+   ========================================================== */
+
+@media (max-width: 900px) {
+
+    .adm-lateral {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 110;
+
+        width: min(280px, 85vw);
+        height: 100dvh;
+
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+    }
+
+    .adm-lateral.aberto {
+        transform: translateX(0);
+    }
+
+    .adm-sobreposicao {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+
+        background: rgba(10, 30, 40, 0.4);
+    }
+
+    .adm-botao-menu {
+        display: grid;
+        place-items: center;
+
+        width: 37px;
+        height: 37px;
+
+        padding: 0;
+        background: #ffffff;
+        color: var(--adm-azul);
+
+        border: 1px solid var(--adm-borda);
+        border-radius: 7px;
+
+        font-size: 1.15rem;
+    }
+
+    .adm-topo {
+        padding: 0 22px;
+    }
+
+    .adm-conteudo {
+        padding: 34px 24px 50px;
+    }
+
+    .adm-rodape {
+        padding: 17px 24px;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .adm-topo {
+        height: 60px;
+        padding: 0 17px;
+    }
+
+    .adm-topo-identificacao {
+        font-size: 0.8rem;
+    }
+
+    .adm-conteudo {
+        padding: 29px 17px 44px;
+    }
+
+    .adm-introducao {
+        margin-bottom: 25px;
+    }
+
+    .adm-aviso {
+        margin-bottom: 28px;
+    }
+
+    .adm-tabela {
+        min-width: 540px;
+    }
+
+    .adm-rodape {
+        flex-direction: column;
+        gap: 5px;
+        padding: 16px 17px;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .adm-lateral {
+        transition: none;
+    }
+}

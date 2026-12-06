@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <!--
+        COJURIS — ADMINISTRAÇÃO DOS PARCEIROS
+        Página inicial do ambiente administrativo.
+
+        Versão: estrutura visual demonstrativa.
+        Nenhum dado real é carregado nesta fase.
+    -->
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="theme-color" content="#103747">
+
+    <title>
+        Administração de Parceiros | COJURIS
+    </title>
+
+    <!-- Fontes -->
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Identidade compartilhada -->
+
+    <link rel="stylesheet" href="../css/base.css">
+
+    <!-- Estilos administrativos -->
+
+    <link
+        rel="stylesheet"
+        href="../css/admin/layout.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="../css/admin/tabelas.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="../css/admin/responsivo.css"
+    >
+
+</head>
+
+<body class="adm-pagina">
+
+    <a class="adm-pular" href="#conteudo">
+        Ir para o conteúdo
+    </a>
+
+    <!-- ===============================================
+         LAYOUT ADMINISTRATIVO
+         =============================================== -->
+
+    <div class="adm-estrutura">
+
+        <!-- ===========================================
+             MENU LATERAL
+             =========================================== -->
+
+        <aside
+            class="adm-lateral"
+            id="menu-administrativo"
+            aria-label="Navegação administrativa"
+        >
+
+            <div class="adm-marca">
+
+                <a
+                    href="index.html"
+                    class="adm-marca-link"
+                >
+
+                    <span
+                        class="adm-marca-simbolo"
+                        aria-hidden="true"
+                    >
+                        ◈
+                    </span>
+
+                    <span>
+
+                        <strong>COJURIS</strong>
+
+                        <small>Gestão de parceiros</small>
+
+                    </span>
+
+                </a>
+
+            </div>
+
+            <!-- NAVEGAÇÃO -->
+
+            <nav
+                class="adm-menu"
+                aria-label="Módulos administrativos"
+            >
+
+                <p class="adm-menu-titulo">
+                    ADMINISTRAÇÃO
+                </p>
+
+                <a
+                    class="adm-menu-item ativo"
+                    href="index.html"
+                    aria-current="page"
+                >
+                    <span
+                        class="adm-menu-icone"
+                        aria-hidden="true"
+                    >▦</span>
+
+                    Visão geral
+                </a>
+
+                <!--
+                    Os módulos abaixo ainda não possuem
+                    implementação funcional.
+
+                    Por isso, são apresentados como
+                    indisponíveis em vez de abrir
+                    páginas vazias.
+                -->
+
+                <span class="adm-menu-item indisponivel"
+                      aria-disabled="true">
+
+                    <span
+                        class="adm-menu-icone"
+                        aria-hidden="true"
+                    >≡</span>
+
+                    Credenciamentos
+                </span>
+
+                <span class="adm-menu-item indisponivel"
+                      aria-disabled="true">
+
+                    <span
+                        class="adm-menu-icone"
+                        aria-hidden="true"
+                    >♙</span>
+
+                    Profissionais
+                </span>
+
+                <span class="adm-menu-item indisponivel"
+                      aria-disabled="true">
+
+                    <span
+                        class="adm-menu-icone"
+                        aria-hidden="true"
+                    >☷</span>
+
+                    Solicitações
+                </span>
+
+            </nav>
+
+            <!-- RODAPÉ DO MENU -->
+
+            <div class="adm-lateral-rodape">
+
+                <a href="../index.html">
+                    Voltar ao Portal de Parceiros
+                </a>
+
+                <small>
+                    COJURIS · 2026
+                </small>
+
+            </div>
+
+        </aside>
+
+        <!-- Fundo do menu no celular -->
+
+        <div
+            class="adm-sobreposicao"
+            id="sobreposicao-menu"
+            hidden
+        ></div>
+
+        <!-- ===========================================
+             ÁREA PRINCIPAL
+             =========================================== -->
+
+        <div class="adm-principal">
+
+            <!-- BARRA SUPERIOR -->
+
+            <header class="adm-topo">
+
+                <div class="adm-topo-inicio">
+
+                    <button
+                        type="button"
+                        id="alternar-menu"
+                        class="adm-botao-menu"
+                        aria-label="Abrir navegação"
+                        aria-controls="menu-administrativo"
+                        aria-expanded="false"
+                    >
+                        <span aria-hidden="true">☰</span>
+                    </button>
+
+                    <span class="adm-topo-identificacao">
+
+                        Administração
+
+                    </span>
+
+                </div>
+
+                <div class="adm-topo-direita">
+
+                    <span class="adm-ambiente">
+                        Demonstração
+                    </span>
+
+                </div>
+
+            </header>
+
+            <!-- CONTEÚDO -->
+
+            <main
+                id="conteudo"
+                class="adm-conteudo"
+            >
+
+                <!-- CABEÇALHO DA PÁGINA -->
+
+                <section
+                    class="adm-introducao"
+                    aria-labelledby="titulo-pagina"
+                >
+
+                    <p class="adm-sobretitulo">
+                        PAINEL ADMINISTRATIVO
+                    </p>
+
+                    <h1 id="titulo-pagina">
+                        Visão geral
+                    </h1>
+
+                    <p>
+                        Acompanhe os módulos de gestão
+                        dos profissionais parceiros.
+                    </p>
+
+                </section>
+
+                <!-- AVISO SOBRE O ESTÁGIO DO SISTEMA -->
+
+                <section
+                    class="adm-aviso"
+                    aria-label="Estado da implementação"
+                >
+
+                    <div>
+
+                        <strong>
+                            Ambiente em desenvolvimento
+                        </strong>
+
+                        <p>
+                            Esta página apresenta apenas
+                            a estrutura administrativa.
+                            Nenhum credenciamento ou
+                            documento real está disponível.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <!-- LISTA DE MÓDULOS -->
+
+                <section
+                    class="adm-secao"
+                    aria-labelledby="titulo-modulos"
+                >
+
+                    <div class="adm-secao-cabecalho">
+
+                        <div>
+
+                            <h2 id="titulo-modulos">
+                                Módulos de gestão
+                            </h2>
+
+                            <p>
+                                Organização das atividades
+                                administrativas.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="adm-tabela-container">
+
+                        <table class="adm-tabela">
+
+                            <caption class="adm-sr-only">
+                                Módulos administrativos
+                                e estágio de desenvolvimento
+                            </caption>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th scope="col">
+                                        Módulo
+                                    </th>
+
+                                    <th scope="col">
+                                        Finalidade
+                                    </th>
+
+                                    <th scope="col">
+                                        Situação
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="lista-modulos">
+
+                                <!--
+                                    Preenchido pelo
+                                    js/admin/index.js
+                                -->
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- PRÓXIMO DESENVOLVIMENTO -->
+
+                <section
+                    class="adm-proxima-etapa"
+                    aria-labelledby="titulo-proxima-etapa"
+                >
+
+                    <h2 id="titulo-proxima-etapa">
+                        Próxima implementação
+                    </h2>
+
+                    <p>
+                        A gestão de credenciamentos
+                        será o primeiro módulo operacional,
+                        com listagem, busca, filtros
+                        e análise individual.
+                    </p>
+
+                </section>
+
+            </main>
+
+            <!-- RODAPÉ DA ADMINISTRAÇÃO -->
+
+            <footer class="adm-rodape">
+
+                <span>
+                    COJURIS — Gestão de Profissionais Parceiros
+                </span>
+
+                <span>
+                    Estrutura inicial
+                </span>
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script
+        type="module"
+        src="../js/admin/index.js"
+    ></script>
+
+</body>
+</html>

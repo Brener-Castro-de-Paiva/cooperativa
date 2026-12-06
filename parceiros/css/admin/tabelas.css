@@ -1,0 +1,111 @@
+
+/* ==========================================================
+   COJURIS — TABELAS ADMINISTRATIVAS
+   Arquivo: parceiros/css/admin/tabelas.css
+   ========================================================== */
+
+.adm-tabela-container {
+    width: 100%;
+    overflow-x: auto;
+
+    background: #ffffff;
+
+    border: 1px solid var(--adm-borda);
+    border-radius: 9px;
+}
+
+.adm-tabela {
+    width: 100%;
+
+    border-collapse: collapse;
+    border-spacing: 0;
+
+    font-size: 0.86rem;
+    text-align: left;
+}
+
+.adm-tabela th {
+    padding: 14px 18px;
+
+    color: #667a83;
+    background: #f7f9f9;
+
+    border-bottom: 1px solid var(--adm-borda);
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+}
+
+.adm-tabela td {
+    padding: 17px 18px;
+
+    border-bottom: 1px solid #edf0f0;
+
+    vertical-align: middle;
+}
+
+.adm-tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.adm-tabela tbody tr:hover {
+    background: #fafdfc;
+}
+
+.adm-tabela .adm-coluna-principal {
+    color: var(--adm-azul);
+    font-weight: 700;
+}
+
+.adm-tabela .adm-coluna-descricao {
+    color: var(--adm-suave);
+}
+
+/* STATUS NEUTROS */
+
+.adm-status {
+    display: inline-block;
+
+    padding: 4px 9px;
+
+    color: #687a81;
+    background: #f0f3f3;
+
+    border-radius: 5px;
+
+    font-size: 0.73rem;
+    font-weight: 600;
+}
+
+.adm-status.disponivel {
+    color: #176e61;
+    background: #e6f3ef;
+}
+
+/* BASE PARA FUTUROS CONTROLES */
+
+.adm-campo-busca {
+    width: min(100%, 350px);
+    padding: 11px 13px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--adm-borda);
+    border-radius: 7px;
+
+    color: var(--adm-texto);
+    font-size: 0.86rem;
+}
+
+.adm-campo-busca:focus {
+    border-color: var(--adm-turquesa);
+    outline: 2px solid rgba(21, 141, 133, 0.12);
+}
+
+.adm-tabela-vazia {
+    padding: 35px 20px !important;
+
+    text-align: center;
+    color: var(--adm-suave);
+}
