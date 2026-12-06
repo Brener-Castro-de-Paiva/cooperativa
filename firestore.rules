@@ -477,6 +477,63 @@ service cloud.firestore {
       }
 
 
+
+      // ------------------------------------------------
+      // 04.6-A — SUSPENSÃO E REATIVAÇÃO DE COOPERADOS
+      // Status suspenso impede visualizar ou participar
+      // da comunidade pelas funções existentes.
+      // Suspender nunca apaga a verificação da OAB.
+      // ------------------------------------------------
+
+      function suspensaoCooperadoValida() {
+        return administrador()
+          && request.auth.uid != userId
+          && !exists(
+            /databases/$(database)/documents/administradores/$(userId)
+          )
+          && resource.data.status == 'aprovado'
+          && request.resource.data.status == 'suspenso'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'status', 'atualizadoEm', 'atualizadoPor',
+              'suspensaoMotivo', 'suspensoEm', 'suspensoPor'
+            ])
+          && request.resource.data.keys().hasAll([
+              'status', 'atualizadoEm', 'atualizadoPor',
+              'suspensaoMotivo', 'suspensoEm', 'suspensoPor'
+            ])
+          && request.resource.data.suspensaoMotivo is string
+          && request.resource.data.suspensaoMotivo.size() >= 10
+          && request.resource.data.suspensaoMotivo.size() <= 500
+          && request.resource.data.suspensoEm == request.time
+          && request.resource.data.suspensoPor == request.auth.uid
+          && request.resource.data.atualizadoEm == request.time
+          && request.resource.data.atualizadoPor == request.auth.uid;
+      }
+
+      function reativacaoCooperadoValida() {
+        return administrador()
+          && request.auth.uid != userId
+          && !exists(
+            /databases/$(database)/documents/administradores/$(userId)
+          )
+          && resource.data.status == 'suspenso'
+          && request.resource.data.status == 'aprovado'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'status', 'atualizadoEm', 'atualizadoPor',
+              'reativadoEm', 'reativadoPor'
+            ])
+          && request.resource.data.keys().hasAll([
+              'status', 'atualizadoEm', 'atualizadoPor',
+              'reativadoEm', 'reativadoPor'
+            ])
+          && request.resource.data.reativadoEm == request.time
+          && request.resource.data.reativadoPor == request.auth.uid
+          && request.resource.data.atualizadoEm == request.time
+          && request.resource.data.atualizadoPor == request.auth.uid;
+      }
+
       // ------------------------------------------------
       // 04.7 — ATUALIZAÇÕES ADMINISTRATIVAS
       //
@@ -496,6 +553,8 @@ service cloud.firestore {
           alteracaoStatusValida()
 
           || verificacaoProfissionalValida()
+          || suspensaoCooperadoValida()
+          || reativacaoCooperadoValida()
 
         );
 
@@ -516,6 +575,8 @@ service cloud.firestore {
 
       allow delete: if administrador()
 
+        && resource.data.status != 'suspenso'
+
         && request.auth.uid != userId
 
         && !exists(
@@ -526,6 +587,52 @@ service cloud.firestore {
           'verificacaoProfissional',
           'nao_verificada'
         ) != 'verificada';
+
+      // Histórico de suspensão e reativação:
+      // eventos imutáveis, vinculados à atualização do cooperado
+      // no mesmo lote do Firestore.
+      match /historico/{eventoId} {
+        allow get, list: if administrador();
+        allow update, delete: if false;
+
+        allow create: if administrador()
+          && request.auth.uid != userId
+          && !exists(
+            /databases/$(database)/documents/administradores/$(userId)
+          )
+          && request.resource.data.keys().hasAll([
+            'statusAnterior', 'statusNovo', 'motivo',
+            'administradorUid', 'ocorridoEm'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'statusAnterior', 'statusNovo', 'motivo',
+            'administradorUid', 'ocorridoEm'
+          ])
+          && request.resource.data.administradorUid == request.auth.uid
+          && request.resource.data.ocorridoEm == request.time
+          && request.resource.data.motivo is string
+          && request.resource.data.motivo.size() >= 10
+          && request.resource.data.motivo.size() <= 500
+          && (
+            (request.resource.data.statusAnterior == 'aprovado'
+             && request.resource.data.statusNovo == 'suspenso')
+            ||
+            (request.resource.data.statusAnterior == 'suspenso'
+             && request.resource.data.statusNovo == 'aprovado')
+          )
+          && get(
+            /databases/$(database)/documents/interessados/$(userId)
+          ).data.status == request.resource.data.statusAnterior
+          && getAfter(
+            /databases/$(database)/documents/interessados/$(userId)
+          ).data.status == request.resource.data.statusNovo
+          && getAfter(
+            /databases/$(database)/documents/interessados/$(userId)
+          ).data.atualizadoPor == request.auth.uid
+          && getAfter(
+            /databases/$(database)/documents/interessados/$(userId)
+          ).data.atualizadoEm == request.time;
+      }
 
     }
 
