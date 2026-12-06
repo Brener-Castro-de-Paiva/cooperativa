@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+# Nunca versionar a chave da conta de serviço
+*chave*.json
+*service-account*.json
+*-firebase-adminsdk-*.json

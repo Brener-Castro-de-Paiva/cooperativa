@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#123748">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Segurança da conta | COJURIS</title>
+
+    <link rel="stylesheet" href="./css/portal.css">
+    <link rel="stylesheet" href="./css/seguranca.css">
+</head>
+
+<body class="seguranca-page">
+
+    <main class="seguranca-container">
+
+        <!-- ==========================================
+             01 — CABEÇALHO
+             ========================================== -->
+
+        <header class="seguranca-topo">
+
+            <a id="seguranca-voltar"
+               class="seguranca-voltar"
+               href="./painel.html">
+                <span aria-hidden="true">←</span> Voltar
+            </a>
+
+            <h1>Segurança da conta</h1>
+
+            <p class="seguranca-email">
+                Conta: <strong id="seguranca-email">—</strong>
+            </p>
+
+        </header>
+
+
+        <!-- CARREGANDO -->
+
+        <p id="seguranca-carregando" class="seguranca-carregando" role="status">
+            Verificando sua sessão...
+        </p>
+
+
+        <!-- ==========================================
+             02 — CARTÃO DO GOOGLE AUTHENTICATOR
+             ========================================== -->
+
+        <section id="cartao-2fa"
+                 class="seguranca-cartao"
+                 aria-labelledby="titulo-2fa"
+                 hidden>
+
+            <div class="seguranca-cartao-topo">
+
+                <h2 id="titulo-2fa">
+                    Verificação em duas etapas
+                </h2>
+
+                <span id="status-2fa" class="seguranca-selo">
+                    Desativada
+                </span>
+
+            </div>
+
+            <p class="seguranca-texto">
+                Além da senha, o acesso ao portal passa a exigir
+                um código de 6 dígitos gerado pelo
+                <strong>Google Authenticator</strong> (ou outro
+                aplicativo autenticador) no seu celular.
+            </p>
+
+
+            <!-- 2.1 — ESTADO: DESATIVADA -->
+
+            <div id="etapa-inativa" hidden>
+
+                <button type="button"
+                        id="btn-ativar-2fa"
+                        class="btn-form">
+                    Ativar Google Authenticator
+                </button>
+
+            </div>
+
+
+            <!-- 2.2 — ESTADO: ATIVA -->
+
+            <div id="etapa-ativa" hidden>
+
+                <p class="seguranca-texto">
+                    Ativada em <strong id="data-2fa">—</strong>.
+                </p>
+
+                <button type="button"
+                        id="btn-desativar-2fa"
+                        class="seguranca-botao-secundario">
+                    Desativar verificação em duas etapas
+                </button>
+
+            </div>
+
+
+            <!-- 2.3 — CONFIRMAR SENHA (antes de ativar) -->
+
+            <form id="form-confirmar-senha" hidden novalidate>
+
+                <h3>Passo 1 de 3 — Confirme sua senha</h3>
+
+                <div class="form-group">
+                    <label for="confirmar-senha">Senha atual</label>
+                    <input type="password"
+                           id="confirmar-senha"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <button type="submit" class="btn-form">
+                    Continuar
+                </button>
+
+                <button type="button"
+                        class="seguranca-cancelar">
+                    Cancelar
+                </button>
+
+            </form>
+
+
+            <!-- 2.4 — ESCANEAR QR CODE E CONFIRMAR CÓDIGO -->
+
+            <form id="form-cadastrar-totp" hidden novalidate>
+
+                <h3>Passo 2 de 3 — Adicione a conta no aplicativo</h3>
+
+                <ol class="seguranca-passos">
+                    <li>Instale o <strong>Google Authenticator</strong>
+                        (Android ou iPhone).</li>
+                    <li>Toque em <strong>+</strong> e escolha
+                        <strong>Ler código QR</strong>.</li>
+                    <li>Aponte a câmera para o código abaixo.</li>
+                </ol>
+
+                <div class="seguranca-qr">
+                    <img id="qr-totp"
+                         alt="Código QR para adicionar a COJURIS no Google Authenticator"
+                         width="200"
+                         height="200"
+                         hidden>
+                    <p id="qr-indisponivel" hidden>
+                        Não foi possível desenhar o código QR.
+                        Use a chave manual abaixo.
+                    </p>
+                </div>
+
+                <a id="link-app-totp"
+                   class="seguranca-link-app"
+                   href="#">
+                    Está no celular? Toque aqui para abrir no aplicativo
+                </a>
+
+                <details class="seguranca-chave">
+                    <summary>Não consegue ler o QR? Digite a chave</summary>
+                    <p>Escolha <strong>Inserir chave de configuração</strong>,
+                       use “COJURIS” como nome e a chave:</p>
+                    <code id="chave-totp">—</code>
+                    <button type="button"
+                            id="btn-copiar-chave"
+                            class="seguranca-botao-secundario">
+                        Copiar chave
+                    </button>
+                </details>
+
+                <h3>Passo 3 de 3 — Digite o código gerado</h3>
+
+                <div class="form-group">
+                    <label for="codigo-cadastro">Código de 6 dígitos</label>
+                    <input type="text"
+                           id="codigo-cadastro"
+                           class="campo-codigo-totp"
+                           placeholder="000000"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           pattern="[0-9]{6}"
+                           maxlength="6"
+                           required>
+                </div>
+
+                <button type="submit" class="btn-form">
+                    Confirmar e ativar
+                </button>
+
+                <button type="button"
+                        class="seguranca-cancelar">
+                    Cancelar
+                </button>
+
+            </form>
+
+
+            <!-- 2.5 — DESATIVAR (senha + código atual) -->
+
+            <form id="form-desativar" hidden novalidate>
+
+                <h3>Confirme para desativar</h3>
+
+                <div class="form-group">
+                    <label for="desativar-senha">Senha atual</label>
+                    <input type="password"
+                           id="desativar-senha"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="desativar-codigo">Código do Google Authenticator</label>
+                    <input type="text"
+                           id="desativar-codigo"
+                           class="campo-codigo-totp"
+                           placeholder="000000"
+                           inputmode="numeric"
+                           autocomplete="one-time-code"
+                           pattern="[0-9]{6}"
+                           maxlength="6"
+                           required>
+                </div>
+
+                <button type="submit" class="btn-form seguranca-perigo">
+                    Desativar
+                </button>
+
+                <button type="button"
+                        class="seguranca-cancelar">
+                    Cancelar
+                </button>
+
+            </form>
+
+
+            <!-- 2.6 — MENSAGENS -->
+
+            <div id="mensagem-2fa"
+                 class="mensagem hidden"
+                 role="status"
+                 aria-live="polite">
+            </div>
+
+            <button type="button"
+                    id="btn-reenviar-verificacao"
+                    class="seguranca-botao-secundario"
+                    hidden>
+                Enviar e-mail de confirmação
+            </button>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="./js/seguranca.js"></script>
+
+</body>
+
+</html>
