@@ -23,7 +23,8 @@ const STATUS = Object.freeze({
     em_analise: "Em análise",
     complementacao: "Complementação solicitada",
     aprovado: "Aprovado",
-    indeferido: "Indeferido"
+    indeferido: "Indeferido",
+    suspenso: "Suspenso"
 });
 
 function mensagem(texto, erro = false) {
