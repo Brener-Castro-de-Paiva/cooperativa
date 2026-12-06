@@ -117,6 +117,7 @@ el("form-acesso").addEventListener("submit", async evento => {
         mensagem(explicarErro(erro), true);
     } finally {
         definirOcupado(false);
+        if (auth.currentUser) void carregarSolicitacao(auth.currentUser, sessaoVersao);
     }
 });
 
@@ -133,6 +134,7 @@ el("btn-criar-conta").addEventListener("click", async () => {
         mensagem(explicarErro(erro), true);
     } finally {
         definirOcupado(false);
+        if (auth.currentUser) void carregarSolicitacao(auth.currentUser, sessaoVersao);
     }
 });
 
@@ -162,8 +164,10 @@ el("form-credenciamento").addEventListener("submit", async evento => {
         // A regra exige criação única e bloqueia alterações de status pelo titular.
         const existe = await getDoc(ref);
         if (existe.exists()) {
-            mensagem("Esta conta já possui um pedido de credenciamento.");
-            await carregarSolicitacao(usuario, sessaoVersao);
+            mostrar("secao-protocolo");
+            el("protocolo-status").textContent = STATUS[existe.data().status] || "Em avaliação";
+            el("protocolo-texto").textContent = "Esta conta já possui um pedido de credenciamento.";
+            mensagem("Solicitação existente localizada.");
             return;
         }
         await setDoc(ref, {
