@@ -138,6 +138,16 @@ function apresentarSituacao(status) {
             etiqueta: "Cadastro aprovado"
         },
 
+        suspenso: {
+            titulo: "Cadastro suspenso",
+            descricao:
+                "Seu cadastro foi suspenso pela administração da COJURIS. " +
+                "Enquanto durar a suspensão, o acesso à comunidade e às " +
+                "funcionalidades restritas permanece bloqueado. " +
+                "Entre em contato com a administração para esclarecimentos.",
+            etiqueta: "Cadastro suspenso"
+        },
+
         rejeitado: {
             titulo: "Solicitação não aprovada",
 
