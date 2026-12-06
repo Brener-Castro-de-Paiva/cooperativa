@@ -57,3 +57,33 @@
     .adm-decisoes button { flex: 1 1 140px; }
     .adm-botao-excluir { margin-left: 0; }
 }
+
+
+/* Suspensão, reativação e trilha administrativa */
+.adm-decisoes .adm-botao-suspender {
+    color: #855018;
+    background: #fffaf0;
+    border: 1px solid #dec8a4;
+}
+.adm-decisoes .adm-botao-suspender:hover:not(:disabled) {
+    background: #fcf0d9;
+}
+.adm-status-suspenso {
+    color: #83531b;
+    background: #f9eed9;
+}
+.adm-suspensao-info,
+.adm-historico {
+    padding: 15px 17px;
+    margin-top: 17px;
+    border: 1px solid #e3e9e9;
+    border-radius: 7px;
+    background: #fafbfb;
+    color: #233b45;
+    font-size: .84rem;
+}
+.adm-suspensao-info[hidden], .adm-historico[hidden] { display: none !important; }
+.adm-suspensao-info strong, .adm-historico strong { display: block; margin-bottom: 8px; }
+.adm-suspensao-info p { margin: 4px 0; overflow-wrap: anywhere; }
+.adm-historico ul { margin: 0; padding-left: 18px; }
+.adm-historico li { margin: 7px 0; overflow-wrap: anywhere; }
