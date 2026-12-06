@@ -104,3 +104,61 @@
         transition: none;
     }
 }
+
+/* ==========================================================
+   COJURIS — CREDENCIAMENTOS RESPONSIVOS
+   Filtros, paginação e detalhes individuais.
+   ========================================================== */
+
+@media (max-width: 700px) {
+
+    .adm-ferramentas {
+        align-items: stretch;
+    }
+
+    .adm-ferramentas-campos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 13px;
+    }
+
+    .adm-grupo-busca {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .adm-campo-select,
+    .adm-campo-busca {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .adm-paginacao {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .adm-detalhes {
+        padding: 20px 16px;
+    }
+
+    .adm-detalhes-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-detalhes-topo {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .adm-ferramentas-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-grupo-busca {
+        grid-column: auto;
+    }
+}
