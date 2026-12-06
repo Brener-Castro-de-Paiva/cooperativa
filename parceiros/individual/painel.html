@@ -44,8 +44,19 @@
 
         <section id="painel-sem-cadastro" class="individual-cartao" hidden aria-labelledby="titulo-sem-cadastro">
             <h2 id="titulo-sem-cadastro">Credenciamento não localizado</h2>
-            <p>Sua conta está autenticada, mas ainda não possui uma solicitação profissional vinculada.</p>
-            <a class="botao botao-primario" href="../cadastro.html">Solicitar credenciamento</a>
+            <p>
+                Você está conectado como <strong id="painel-conta-atual">—</strong>,
+                mas não encontramos um credenciamento profissional vinculado a esta conta.
+            </p>
+            <p>Se já possui credenciamento, entre com o e-mail e a senha utilizados no cadastro.</p>
+            <div class="individual-cabecalho-secao">
+                <button id="botao-trocar-conta" type="button" class="botao botao-primario" disabled>
+                    Entrar com outra conta
+                </button>
+                <a class="individual-botao-secundario" href="../cadastro.html">
+                    Solicitar credenciamento
+                </a>
+            </div>
         </section>
 
         <div id="painel-conteudo" hidden>
