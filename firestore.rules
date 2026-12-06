@@ -1856,7 +1856,7 @@ service cloud.firestore {
             'status', 'atualizadoEm', 'atualizadoPor',
             'suspensaoMotivo', 'suspensoEm', 'suspensoPor'
           ])
-          && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+          && request.resource.data.keys().hasAll([
             'status', 'atualizadoEm', 'atualizadoPor',
             'suspensaoMotivo', 'suspensoEm', 'suspensoPor'
           ])
@@ -1877,7 +1877,7 @@ service cloud.firestore {
             'status', 'atualizadoEm', 'atualizadoPor',
             'reativadoEm', 'reativadoPor'
           ])
-          && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+          && request.resource.data.keys().hasAll([
             'status', 'atualizadoEm', 'atualizadoPor',
             'reativadoEm', 'reativadoPor'
           ])
