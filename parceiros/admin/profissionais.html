@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#103747">
+
+  <title>Profissionais | Administração COJURIS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin/layout.css">
+  <link rel="stylesheet" href="../css/admin/tabelas.css">
+  <link rel="stylesheet" href="../css/admin/responsivo.css">
+  <link rel="stylesheet" href="../css/admin/operacional.css">
+  <link rel="stylesheet" href="../css/admin/profissionais.css">
+</head>
+
+<body class="adm-pagina">
+
+  <section
+    id="adm-estado-acesso"
+    class="adm-acesso-status"
+    role="status"
+    aria-live="polite"
+  >
+    <strong>COJURIS — Administração de Parceiros</strong>
+
+    <p id="adm-texto-acesso">
+      Verificando autorização administrativa...
+    </p>
+
+    <a href="../../portal/index.html">
+      Entrar no Portal do Cooperado
+    </a>
+  </section>
+
+  <a class="adm-pular" href="#conteudo">
+    Ir para o conteúdo
+  </a>
+
+  <div class="adm-estrutura" hidden>
+
+    <!-- MENU LATERAL -->
+
+    <aside
+      class="adm-lateral"
+      id="menu-administrativo"
+      aria-label="Navegação administrativa"
+    >
+
+      <div class="adm-marca">
+        <a href="index.html" class="adm-marca-link">
+          <span class="adm-marca-simbolo" aria-hidden="true">
+            ◈
+          </span>
+
+          <span>
+            <strong>COJURIS</strong>
+            <small>Gestão de parceiros</small>
+          </span>
+        </a>
+      </div>
+
+      <nav
+        class="adm-menu"
+        aria-label="Módulos administrativos"
+      >
+        <p class="adm-menu-titulo">ADMINISTRAÇÃO</p>
+
+        <a class="adm-menu-item" href="index.html">
+          <span class="adm-menu-icone" aria-hidden="true">▦</span>
+          Visão geral
+        </a>
+
+        <a
+          class="adm-menu-item"
+          href="credenciamentos.html"
+        >
+          <span class="adm-menu-icone" aria-hidden="true">≡</span>
+          Credenciamentos
+        </a>
+
+        <a
+          class="adm-menu-item ativo"
+          href="profissionais.html"
+          aria-current="page"
+        >
+          <span class="adm-menu-icone" aria-hidden="true">♙</span>
+          Profissionais
+        </a>
+
+        <span
+          class="adm-menu-item indisponivel"
+          aria-disabled="true"
+        >
+          <span class="adm-menu-icone" aria-hidden="true">☷</span>
+          Solicitações
+        </span>
+      </nav>
+
+      <div class="adm-lateral-rodape">
+        <a href="../index.html">
+          Voltar ao Portal de Parceiros
+        </a>
+
+        <a href="../../portal/admin.html">
+          Administração dos Cooperados
+        </a>
+
+        <small>COJURIS · 2026</small>
+      </div>
+
+    </aside>
+
+    <!-- NAVEGAÇÃO MOBILE -->
+
+    <div
+      id="sobreposicao-menu"
+      class="adm-sobreposicao"
+      hidden
+    ></div>
+
+    <!-- CONTEÚDO ADMINISTRATIVO -->
+
+    <div class="adm-principal">
+
+      <header class="adm-topo">
+
+        <div class="adm-topo-inicio">
+
+          <button
+            type="button"
+            id="alternar-menu"
+            class="adm-botao-menu"
+            aria-label="Abrir navegação"
+            aria-controls="menu-administrativo"
+            aria-expanded="false"
+          >
+            <span aria-hidden="true">☰</span>
+          </button>
+
+          <span class="adm-topo-identificacao">
+            Administração
+          </span>
+
+        </div>
+
+        <span class="adm-ambiente">
+          Administração protegida
+        </span>
+
+      </header>
+
+      <main id="conteudo" class="adm-conteudo">
+
+        <!-- APRESENTAÇÃO -->
+
+        <section class="adm-introducao">
+
+          <p class="adm-sobretitulo">
+            REDE DE PARCEIROS
+          </p>
+
+          <h1>Profissionais</h1>
+
+          <p>
+            Gestão dos profissionais aprovados
+            ou temporariamente suspensos.
+          </p>
+
+        </section>
+
+        <!-- INDICADORES -->
+
+        <div
+          class="pro-indicadores"
+          aria-label="Resumo da rede"
+        >
+
+          <div>
+            <span>Aprovados</span>
+            <strong id="pro-total-aprovados">—</strong>
+          </div>
+
+          <div>
+            <span>Suspensos</span>
+            <strong id="pro-total-suspensos">—</strong>
+          </div>
+
+          <div>
+            <span>Total na rede</span>
+            <strong id="pro-total-rede">—</strong>
+          </div>
+
+        </div>
+
+        <!-- LISTAGEM -->
+
+        <section
+          class="adm-secao"
+          aria-labelledby="pro-titulo-lista"
+        >
+
+          <div class="adm-secao-cabecalho">
+
+            <div>
+
+              <h2 id="pro-titulo-lista">
+                Relação de profissionais
+              </h2>
+
+              <p>
+                Busca limitada à página exibida;
+                filtros consultam o Firestore.
+              </p>
+
+            </div>
+
+          </div>
+
+          <!-- FILTROS -->
+
+          <div class="adm-ferramentas pro-ferramentas">
+
+            <div class="adm-ferramentas-campos">
+
+              <label class="adm-grupo-campo adm-grupo-busca">
+
+                <span>Buscar na página</span>
+
+                <input
+                  id="pro-busca"
+                  type="search"
+                  class="adm-campo-busca"
+                  placeholder="Nome, especialidade ou cidade"
+                  autocomplete="off"
+                >
+
+              </label>
+
+              <label class="adm-grupo-campo">
+
+                <span>Situação</span>
+
+                <select
+                  id="pro-situacao"
+                  class="adm-campo-select"
+                >
+                  <option value="todos">
+                    Aprovados e suspensos
+                  </option>
+
+                  <option value="aprovado">
+                    Somente aprovados
+                  </option>
+
+                  <option value="suspenso">
+                    Somente suspensos
+                  </option>
+                </select>
+
+              </label>
+
+              <label class="adm-grupo-campo">
+
+                <span>Registros por página</span>
+
+                <select
+                  id="pro-tamanho"
+                  class="adm-campo-select"
+                >
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+
+              </label>
+
+            </div>
+
+            <button
+              type="button"
+              id="pro-atualizar"
+              class="adm-botao-discreto"
+            >
+              Atualizar
+            </button>
+
+          </div>
+
+          <!-- MENSAGENS -->
+
+          <p
+            id="pro-mensagem"
+            class="pro-mensagem"
+            role="status"
+            aria-live="polite"
+          >
+            Aguardando autenticação...
+          </p>
+
+          <!-- TABELA -->
+
+          <div class="adm-tabela-container">
+
+            <table class="adm-tabela pro-tabela">
+
+              <caption class="adm-sr-only">
+                Profissionais credenciados e suspensos
+              </caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Profissional</th>
+                  <th scope="col">Especialidade</th>
+                  <th scope="col">Localidade</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Ação</th>
+                </tr>
+              </thead>
+
+              <tbody id="pro-corpo">
+
+                <tr>
+                  <td colspan="5" class="adm-tabela-vazia">
+                    Aguardando consulta...
+                  </td>
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <!-- PAGINAÇÃO -->
+
+          <div class="adm-paginacao">
+
+            <p id="pro-resumo">—</p>
+
+            <div class="adm-paginacao-acoes">
+
+              <button
+                type="button"
+                id="pro-anterior"
+                disabled
+              >
+                Anterior
+              </button>
+
+              <span id="pro-pagina">
+                Página 1
+              </span>
+
+              <button
+                type="button"
+                id="pro-proxima"
+                disabled
+              >
+                Próxima
+              </button>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- DETALHES DO PROFISSIONAL -->
+
+        <section
+          id="pro-detalhes"
+          class="adm-detalhes"
+          aria-labelledby="pro-titulo-detalhes"
+          tabindex="-1"
+          hidden
+        >
+
+          <div class="adm-detalhes-topo">
+
+            <div>
+              <p class="adm-sobretitulo">
+                REGISTRO SELECIONADO
+              </p>
+
+              <h2 id="pro-titulo-detalhes">
+                Dados do profissional
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              id="pro-fechar"
+              class="adm-botao-discreto"
+            >
+              Fechar
+            </button>
+
+          </div>
+
+          <!-- INFORMAÇÕES PROFISSIONAIS -->
+
+          <dl class="adm-detalhes-lista">
+
+            <div>
+              <dt>Nome</dt>
+              <dd id="pro-detalhe-nome">—</dd>
+            </div>
+
+            <div>
+              <dt>Especialidade</dt>
+              <dd id="pro-detalhe-especialidade">—</dd>
+            </div>
+
+            <div>
+              <dt>E-mail</dt>
+              <dd id="pro-detalhe-email">—</dd>
+            </div>
+
+            <div>
+              <dt>Localidade</dt>
+              <dd id="pro-detalhe-localidade">—</dd>
+            </div>
+
+            <div>
+              <dt>Registro profissional</dt>
+              <dd id="pro-detalhe-registro">—</dd>
+            </div>
+
+            <div>
+              <dt>Situação</dt>
+              <dd id="pro-detalhe-status">—</dd>
+            </div>
+
+          </dl>
+
+          <!-- HISTÓRICO ADMINISTRATIVO -->
+
+          <div class="pro-historico">
+
+            <strong>
+              Últimas decisões administrativas
+            </strong>
+
+            <ul id="pro-historico-lista">
+              <li>Selecione um profissional.</li>
+            </ul>
+
+          </div>
+
+          <!-- AÇÕES ADMINISTRATIVAS -->
+
+          <div class="adm-decisoes">
+
+            <button
+              type="button"
+              id="pro-suspender"
+              class="adm-botao-suspender"
+              hidden
+            >
+              Suspender cadastro
+            </button>
+
+            <button
+              type="button"
+              id="pro-reativar"
+              class="adm-botao-decidir"
+              hidden
+            >
+              Reativar cadastro
+            </button>
+
+          </div>
+
+        </section>
+
+      </main>
+
+      <!-- RODAPÉ -->
+
+      <footer class="adm-rodape">
+
+        <span>
+          COJURIS — Rede de Profissionais Parceiros
+        </span>
+
+        <span>
+          Acesso administrativo restrito
+        </span>
+
+      </footer>
+
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+
+  <script
+    type="module"
+    src="../js/admin/profissionais.js"
+  ></script>
+
+</body>
+</html>

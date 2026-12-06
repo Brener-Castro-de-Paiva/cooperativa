@@ -1,0 +1,524 @@
+
+/* ============================================================
+   COJURIS — MÓDULO ADMINISTRATIVO DE PROFISSIONAIS
+
+   Arquivo: parceiros/css/admin/profissionais.css
+
+   Finalidades:
+   01 — Indicadores administrativos
+   02 — Filtros e pesquisa
+   03 — Tabela de profissionais
+   04 — Status cadastrais
+   05 — Detalhes e histórico
+   06 — Suspensão e reativação
+   07 — Responsividade
+
+   IMPORTANTE:
+   Este arquivo complementa os estilos já existentes:
+   - base.css
+   - admin/layout.css
+   - admin/tabelas.css
+   - admin/responsivo.css
+   - admin/operacional.css
+
+   Não altera outros módulos.
+   ============================================================ */
+
+
+/* ============================================================
+   01 — INDICADORES ADMINISTRATIVOS
+   ============================================================ */
+
+.pro-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+
+    margin: 0 0 28px;
+
+    border: 1px solid var(--adm-borda, #e1e9e9);
+    border-radius: 9px;
+
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.pro-indicadores > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    min-width: 0;
+    padding: 17px 22px;
+
+    border-right: 1px solid #e8eeee;
+}
+
+.pro-indicadores > div:last-child {
+    border-right: 0;
+}
+
+.pro-indicadores span {
+    color: #637982;
+    font-size: 0.77rem;
+    font-weight: 600;
+}
+
+.pro-indicadores strong {
+    color: #103747;
+    font-family: var(--fonte-titulos, Arial, sans-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   02 — FILTROS E PESQUISA
+   ============================================================ */
+
+.pro-ferramentas {
+    margin-bottom: 18px;
+}
+
+.pro-ferramentas .adm-ferramentas-campos {
+    min-width: 0;
+    flex: 1 1 650px;
+}
+
+.pro-ferramentas .adm-grupo-busca {
+    flex: 1 1 240px;
+    min-width: 200px;
+}
+
+.pro-ferramentas .adm-campo-busca {
+    width: 100%;
+    max-width: none;
+}
+
+.pro-ferramentas .adm-campo-select {
+    min-width: 145px;
+}
+
+#pro-atualizar {
+    flex: 0 0 auto;
+    align-self: flex-end;
+
+    min-height: 41px;
+    padding: 9px 15px;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+#pro-atualizar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   03 — MENSAGENS E INFORMAÇÕES
+   ============================================================ */
+
+.pro-mensagem {
+    margin: 0 0 17px;
+    padding: 11px 14px;
+
+    color: #526c76;
+    background: #f6f9f9;
+
+    border: 1px solid #e3eaea;
+    border-radius: 7px;
+
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.pro-mensagem.erro {
+    color: #943d45;
+    background: #fff5f5;
+    border-color: #eccfd2;
+}
+
+.pro-mensagem.sucesso {
+    color: #176b57;
+    background: #eff8f4;
+    border-color: #d6eae1;
+}
+
+
+/* ============================================================
+   04 — TABELA DE PROFISSIONAIS
+   ============================================================ */
+
+.pro-tabela {
+    min-width: 750px;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pro-tabela th {
+    white-space: nowrap;
+}
+
+.pro-tabela td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+.pro-tabela th:first-child,
+.pro-tabela td:first-child {
+    width: 27%;
+}
+
+.pro-tabela th:last-child,
+.pro-tabela td:last-child {
+    width: 110px;
+    text-align: right;
+}
+
+.pro-tabela .pro-nome {
+    display: block;
+
+    color: #163c4a;
+    font-weight: 700;
+    font-size: 0.85rem;
+
+    overflow-wrap: anywhere;
+}
+
+.pro-tabela .pro-email {
+    display: block;
+    margin-top: 3px;
+
+    color: #728690;
+    font-size: 0.73rem;
+
+    overflow-wrap: anywhere;
+}
+
+.pro-tabela .pro-acao {
+    min-height: 35px;
+    padding: 7px 12px;
+
+    border: 1px solid #bed8d6;
+    border-radius: 6px;
+
+    background: #f0f8f7;
+    color: #146f69;
+
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.pro-tabela .pro-acao:hover:not(:disabled) {
+    border-color: #158d85;
+    background: #e3f3f0;
+}
+
+.pro-tabela .pro-acao:focus-visible {
+    outline: 2px solid #158d85;
+    outline-offset: 2px;
+}
+
+.pro-tabela .pro-acao:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   05 — SITUAÇÃO CADASTRAL
+   ============================================================ */
+
+.pro-tabela .adm-status {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 25px;
+    padding: 4px 9px;
+
+    border-radius: 5px;
+
+    font-size: 0.73rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pro-tabela .adm-status-aprovado {
+    color: #176b54;
+    background: #e6f3ed;
+}
+
+.pro-tabela .adm-status-suspenso {
+    color: #84521c;
+    background: #fff0dc;
+}
+
+
+/* ============================================================
+   06 — DETALHES DO PROFISSIONAL
+   ============================================================ */
+
+#pro-detalhes[hidden] {
+    display: none !important;
+}
+
+#pro-detalhes {
+    margin-top: 24px;
+}
+
+#pro-detalhes .adm-detalhes-lista {
+    margin-bottom: 20px;
+}
+
+#pro-detalhes .adm-detalhes-lista dd {
+    overflow-wrap: anywhere;
+}
+
+.pro-historico {
+    margin-top: 18px;
+    padding: 16px 18px;
+
+    background: #fafcfc;
+    border: 1px solid #e4ebeb;
+    border-radius: 8px;
+}
+
+.pro-historico > strong {
+    display: block;
+    margin-bottom: 12px;
+
+    color: #25414d;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.pro-historico ul {
+    margin: 0;
+    padding-left: 19px;
+
+    color: #526a75;
+    font-size: 0.82rem;
+    line-height: 1.65;
+}
+
+.pro-historico li {
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.pro-historico li:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ============================================================
+   07 — SUSPENSÃO E REATIVAÇÃO
+   ============================================================ */
+
+#pro-detalhes .adm-decisoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 20px;
+    padding-top: 20px;
+
+    border-top: 1px solid #e3eaea;
+}
+
+#pro-detalhes .adm-decisoes button {
+    min-height: 39px;
+    padding: 9px 15px;
+
+    border-radius: 7px;
+
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+
+    cursor: pointer;
+}
+
+#pro-suspender {
+    background: #fff9ef;
+    border: 1px solid #e3cba8;
+    color: #86531b;
+}
+
+#pro-suspender:hover:not(:disabled) {
+    background: #fcf0da;
+    border-color: #d8b780;
+}
+
+#pro-reativar {
+    background: #158d85;
+    border: 1px solid #158d85;
+    color: #ffffff;
+}
+
+#pro-reativar:hover:not(:disabled) {
+    background: #0e706a;
+}
+
+#pro-suspender[hidden],
+#pro-reativar[hidden] {
+    display: none !important;
+}
+
+#pro-detalhes .adm-decisoes button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#pro-detalhes .adm-decisoes button:focus-visible {
+    outline: 2px solid #158d85;
+    outline-offset: 3px;
+}
+
+
+/* ============================================================
+   08 — PAGINAÇÃO
+   ============================================================ */
+
+.pro-tabela + .adm-paginacao {
+    margin-top: 15px;
+}
+
+#pro-resumo {
+    color: #667e87;
+    font-size: 0.79rem;
+    line-height: 1.5;
+}
+
+#pro-pagina {
+    color: #34535f;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   09 — TABLETS
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    .pro-indicadores > div {
+        padding: 15px;
+    }
+
+    .pro-ferramentas {
+        align-items: flex-start;
+    }
+
+    .pro-ferramentas .adm-ferramentas-campos {
+        flex-basis: 100%;
+    }
+
+    #pro-atualizar {
+        align-self: flex-start;
+    }
+}
+
+
+/* ============================================================
+   10 — CELULARES
+   ============================================================ */
+
+@media (max-width: 650px) {
+
+    .pro-indicadores {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-bottom: 22px;
+    }
+
+    .pro-indicadores > div {
+        padding: 12px 10px;
+    }
+
+    .pro-indicadores span {
+        font-size: 0.66rem;
+    }
+
+    .pro-indicadores strong {
+        font-size: 1.18rem;
+    }
+
+    .pro-ferramentas,
+    .pro-ferramentas .adm-ferramentas-campos {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .pro-ferramentas .adm-grupo-campo,
+    .pro-ferramentas .adm-grupo-busca {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .pro-ferramentas .adm-campo-select,
+    .pro-ferramentas .adm-campo-busca {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #pro-atualizar {
+        width: auto;
+        min-height: 38px;
+        align-self: flex-start;
+    }
+
+    #pro-detalhes .adm-decisoes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #pro-detalhes .adm-decisoes button {
+        width: 100%;
+        min-height: 42px;
+    }
+
+    .pro-historico {
+        padding: 14px;
+    }
+}
+
+
+/* ============================================================
+   11 — TELAS MUITO PEQUENAS
+   ============================================================ */
+
+@media (max-width: 380px) {
+
+    .pro-indicadores span {
+        font-size: 0.61rem;
+    }
+
+    .pro-indicadores strong {
+        font-size: 1.05rem;
+    }
+
+    .pro-indicadores > div {
+        padding: 10px 7px;
+    }
+
+    .pro-tabela {
+        min-width: 680px;
+    }
+}
