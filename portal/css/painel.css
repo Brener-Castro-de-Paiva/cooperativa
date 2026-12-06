@@ -709,3 +709,11 @@ a:focus-visible {
         transform: none;
     }
 }
+
+
+/* Situação de suspensão administrativa, reversível. */
+.status-chip.suspenso {
+    background: #fff1df;
+    color: #855017;
+    border-color: #e8ceaa;
+}
