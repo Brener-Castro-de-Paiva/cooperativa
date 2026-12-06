@@ -120,6 +120,15 @@ let interessados = [];
 
 const selecionados = new Set();
 
+// Paginação visual: usa somente a lista já carregada.
+// Consultas paginadas no Firestore serão a próxima fase.
+let paginaAtual = 1;
+const tamanhoPagina = document.getElementById("admin-tamanho-pagina");
+const paginaAnterior = document.getElementById("admin-pagina-anterior");
+const paginaProxima = document.getElementById("admin-pagina-proxima");
+const paginaIndicador = document.getElementById("admin-pagina-atual");
+const paginaResumo = document.getElementById("admin-paginacao-resumo");
+
 
 // ============================================================
 // 04 — FUNÇÕES AUXILIARES
@@ -352,6 +361,7 @@ async function carregarInteressados() {
         // Uma nova consulta limpa a seleção anterior.
 
         selecionados.clear();
+        paginaAtual = 1;
 
         atualizarIndicadores();
 
@@ -499,293 +509,183 @@ function criarElemento(tag, classe, texto) {
 
 
 // ============================================================
-// 11 — RENDERIZAR A LISTA
+// 11 — LISTA TABULAR E PAGINAÇÃO VISUAL
 // ============================================================
 
-function renderizarInteressados() {
+function obterPaginaVisivel() {
+    const filtrados = obterInteressadosVisiveis();
+    const quantidade = Number(tamanhoPagina.value) || 20;
+    const paginas = Math.max(1, Math.ceil(filtrados.length / quantidade));
+    paginaAtual = Math.max(1, Math.min(paginaAtual, paginas));
+    const inicio = (paginaAtual - 1) * quantidade;
+    return { registros: filtrados.slice(inicio, inicio + quantidade),
+             inicio, total: filtrados.length, paginas };
+}
 
+function atualizarPaginacao(resultado) {
+    const { inicio, registros, total, paginas } = resultado;
+    paginaResumo.textContent = total
+        ? `${inicio + 1}–${inicio + registros.length} de ${total} cadastros`
+        : "Nenhum cadastro encontrado";
+    paginaIndicador.textContent = `${paginaAtual} de ${paginas}`;
+    paginaAnterior.disabled = !acessoAutorizado || paginaAtual <= 1;
+    paginaProxima.disabled = !acessoAutorizado || paginaAtual >= paginas;
+}
+
+function renderizarInteressados() {
     lista.replaceChildren();
 
-    const visiveis = obterInteressadosVisiveis();
+    const resultado = obterPaginaVisivel();
+    const fragmento = document.createDocumentFragment();
 
-
-    if (visiveis.length === 0) {
-
-        lista.appendChild(
-            criarElemento(
-                "p",
-                "admin-vazio",
-                "Nenhum interessado encontrado."
-            )
-        );
-
+    if (resultado.registros.length === 0) {
+        const linha = document.createElement("tr");
+        const celula = criarElemento("td", "admin-tabela-vazio",
+            "Nenhum interessado encontrado.");
+        celula.colSpan = 6;
+        linha.appendChild(celula);
+        fragmento.appendChild(linha);
     } else {
-
-        const fragmento = document.createDocumentFragment();
-
-        visiveis.forEach((dados) => {
-
-            fragmento.appendChild(
-                criarCartao(dados)
-            );
+        resultado.registros.forEach(dados => {
+            const [linha, detalhes] = criarLinhaInteressado(dados);
+            fragmento.append(linha, detalhes);
         });
-
-        lista.appendChild(fragmento);
     }
-
-
+    lista.appendChild(fragmento);
+    atualizarPaginacao(resultado);
     atualizarSelecao();
-
     atualizarFerramentas();
 }
 
-
 // ============================================================
-// 12 — CRIAR CARTÃO INDIVIDUAL
+// 12 — LINHA DO INTERESSADO E DETALHES EXPANSÍVEIS
+// Mantém as funções de aprovação, rejeição e verificação.
 // ============================================================
 
-function criarCartao(dados) {
+function criarLinhaInteressado(dados) {
+    const linha = document.createElement("tr");
+    linha.className = "admin-tabela-linha";
+    linha.dataset.uid = dados.uid;
 
-    const cartao = criarElemento(
-        "article",
-        "admin-card"
-    );
-
-    cartao.dataset.uid = dados.uid;
-
-
-    // --------------------------------------------
-    // 12.1 — CABEÇALHO E SELEÇÃO
-    // --------------------------------------------
-
-    const cabecalho = criarElemento(
-        "div",
-        "admin-card-cabecalho"
-    );
-
-    const controle = criarElemento(
-        "label",
-        "admin-card-selecao"
-    );
-
+    const celulaSelecao = document.createElement("td");
     const checkbox = document.createElement("input");
-
     checkbox.type = "checkbox";
-
     checkbox.className = "checkbox-interessado";
-
     checkbox.value = dados.uid;
-
     checkbox.checked = selecionados.has(dados.uid);
-
-    checkbox.setAttribute(
-        "aria-label",
-        `Selecionar registro de ${dados.nome || "interessado"}`
-    );
-
+    checkbox.setAttribute("aria-label",
+        `Selecionar ${dados.nome || "interessado"}`);
     checkbox.addEventListener("change", () => {
-
-        if (checkbox.checked) {
-
-            selecionados.add(dados.uid);
-
-        } else {
-
-            selecionados.delete(dados.uid);
-        }
-
+        if (checkbox.checked) selecionados.add(dados.uid);
+        else selecionados.delete(dados.uid);
         atualizarSelecao();
     });
+    celulaSelecao.appendChild(checkbox);
 
-    controle.append(
-        checkbox,
-        criarElemento("span", "", "Selecionar")
+    const celulaNome = document.createElement("td");
+    celulaNome.append(
+        criarElemento("strong", "admin-tabela-nome",
+            dados.nome || "Nome não informado"),
+        criarElemento("small", "admin-tabela-email",
+            dados.email || "E-mail não informado")
     );
 
+    const celulaOab = criarElemento("td", "",
+        dados.oab || "Não informada");
 
-    const titulo = criarElemento(
-        "h3",
-        "",
-        dados.nome || "Nome não informado"
+    const celulaStatus = document.createElement("td");
+    const rotulos = {
+        pendente: "Pendente",
+        aprovado: "Aprovado",
+        rejeitado: "Rejeitado"
+    };
+    const situacao = criarElemento(
+        "span", `admin-tabela-status status-${dados.status || "indefinido"}`,
+        rotulos[dados.status] || dados.status || "Indefinida"
+    );
+    celulaStatus.appendChild(situacao);
+
+    const verificado = dados.verificacaoProfissional === "verificada";
+    const celulaVerificacao = criarElemento("td", "",
+        verificado ? "Verificada" : "Não verificada");
+
+    const celulaAcao = document.createElement("td");
+    const botaoDetalhes = criarElemento("button", "admin-tabela-abrir",
+        "Analisar");
+    botaoDetalhes.type = "button";
+
+    const detalhes = document.createElement("tr");
+    detalhes.className = "admin-tabela-detalhes";
+    detalhes.hidden = true;
+    const detalheCelula = document.createElement("td");
+    detalheCelula.colSpan = 6;
+    const corpo = criarElemento("div", "admin-detalhes-conteudo");
+
+    const identificacao = criarElemento("div", "admin-detalhes-dados");
+    const informacao = (rotulo, valor) => {
+        const p = document.createElement("p");
+        p.append(criarElemento("strong", "", rotulo + ": "),
+                 document.createTextNode(String(valor)));
+        return p;
+    };
+
+    const declaracao = dados.declaracaoAdvogado === true
+        ? "Registrada"
+        : dados.oab ? "Cadastro anterior à autodeclaração" : "Não identificada";
+
+    identificacao.append(
+        informacao("Nome", dados.nome || "Não informado"),
+        informacao("E-mail", dados.email || "Não informado"),
+        informacao("OAB", dados.oab || "Não informada"),
+        informacao("Declaração profissional", declaracao),
+        informacao("Verificação profissional",
+            verificado ? "Verificada" : "Não verificada"),
+        informacao("Situação", rotulos[dados.status] ||
+            dados.status || "Indefinida")
     );
 
-    cabecalho.append(controle, titulo);
-
-
-    // --------------------------------------------
-    // 12.2 — DADOS DO INTERESSADO
-    // --------------------------------------------
-
-    const email = criarElemento(
-        "p",
-        "",
-        `E-mail: ${dados.email || "Não informado"}`
-    );
-
-    const oab = criarElemento(
-        "p",
-        "",
-        dados.oab
-            ? `OAB (cadastro antigo): ${dados.oab}`
-            : "OAB: não informada no cadastro inicial"
-    );
-
-    const status = criarElemento(
-        "p",
-        "admin-dado-status",
-        `Situação: ${dados.status || "indefinida"}`
-    );
-
-
-    // --------------------------------------------
-    // 12.3 — DECLARAÇÃO PROFISSIONAL
-    // --------------------------------------------
-
-    let textoDeclaracao;
-
-    if (dados.declaracaoAdvogado === true) {
-
-        textoDeclaracao =
-            "Declaração profissional: registrada";
-
-    } else if (dados.oab) {
-
-        textoDeclaracao =
-            "Cadastro anterior à autodeclaração";
-
-    } else {
-
-        textoDeclaracao =
-            "Declaração profissional: não identificada";
-    }
-
-    const declaracao = criarElemento(
-        "p",
-        "",
-        textoDeclaracao
-    );
-
-
-    // --------------------------------------------
-    // 12.4 — VERIFICAÇÃO PROFISSIONAL
-    // --------------------------------------------
-
-    const verificado =
-        dados.verificacaoProfissional === "verificada";
-
-    const verificacao = criarElemento(
-        "p",
-        verificado
-            ? "admin-verificacao verificada"
-            : "admin-verificacao nao-verificada",
-        verificado
-            ? "Profissional verificado"
-            : "Identidade profissional não verificada"
-    );
-
-
-    // --------------------------------------------
-    // 12.5 — AÇÕES DO CADASTRO
-    // --------------------------------------------
-
-    const acoes = criarElemento(
-        "div",
-        "admin-acoes"
-    );
-
-
-    // Aprovação e rejeição permanecem disponíveis
-    // somente para cadastros pendentes.
+    const acoes = criarElemento("div", "admin-acoes admin-acoes-tabela");
 
     if (dados.status === "pendente") {
-
-        const aprovar = criarElemento(
-            "button",
-            "btn-aprovar",
-            "Aprovar"
-        );
-
+        const aprovar = criarElemento("button", "btn-aprovar", "Aprovar");
         aprovar.type = "button";
+        aprovar.addEventListener("click", () =>
+            alterarStatus(dados.uid, "aprovado", acoes));
 
-        aprovar.addEventListener("click", () => {
-
-            alterarStatus(
-                dados.uid,
-                "aprovado",
-                acoes
-            );
-        });
-
-
-        const rejeitar = criarElemento(
-            "button",
-            "btn-rejeitar",
-            "Rejeitar"
-        );
-
+        const rejeitar = criarElemento("button", "btn-rejeitar", "Rejeitar");
         rejeitar.type = "button";
-
-        rejeitar.addEventListener("click", () => {
-
-            alterarStatus(
-                dados.uid,
-                "rejeitado",
-                acoes
-            );
-        });
-
+        rejeitar.addEventListener("click", () =>
+            alterarStatus(dados.uid, "rejeitado", acoes));
         acoes.append(aprovar, rejeitar);
     }
 
-
-    // --------------------------------------------
-    // 12.6 — VERIFICAR PROFISSIONAL
-    //
-    // Somente cadastro aprovado.
-    // A conferência deve ocorrer previamente.
-    // --------------------------------------------
-
-    if (
-        dados.status === "aprovado" &&
-        !verificado
-    ) {
-
-        const verificar = criarElemento(
-            "button",
-            "btn-verificar",
-            "Confirmar verificação profissional"
-        );
-
+    if (dados.status === "aprovado" && !verificado) {
+        const verificar = criarElemento("button", "btn-verificar",
+            "Confirmar verificação profissional");
         verificar.type = "button";
-
-        verificar.addEventListener("click", () => {
-
-            confirmarVerificacao(
-                dados.uid,
-                dados.nome,
-                acoes
-            );
-        });
-
+        verificar.addEventListener("click", () =>
+            confirmarVerificacao(dados.uid, dados.nome, acoes));
         acoes.appendChild(verificar);
     }
 
+    corpo.appendChild(identificacao);
+    if (acoes.children.length) corpo.appendChild(acoes);
+    detalheCelula.appendChild(corpo);
+    detalhes.appendChild(detalheCelula);
 
-    cartao.append(
-        cabecalho,
-        email,
-        oab,
-        status,
-        declaracao,
-        verificacao
-    );
+    botaoDetalhes.setAttribute("aria-expanded", "false");
+    botaoDetalhes.setAttribute("aria-label",
+        `Analisar cadastro de ${dados.nome || "interessado"}`);
+    botaoDetalhes.addEventListener("click", () => {
+        detalhes.hidden = !detalhes.hidden;
+        botaoDetalhes.setAttribute("aria-expanded", String(!detalhes.hidden));
+        botaoDetalhes.textContent = detalhes.hidden ? "Analisar" : "Fechar";
+    });
+    celulaAcao.appendChild(botaoDetalhes);
 
-    if (acoes.children.length > 0) {
-
-        cartao.appendChild(acoes);
-    }
-
-    return cartao;
+    linha.append(celulaSelecao, celulaNome, celulaOab,
+        celulaStatus, celulaVerificacao, celulaAcao);
+    return [linha, detalhes];
 }
 
 
@@ -965,7 +865,7 @@ function atualizarSelecao() {
             : `${quantidade} registros selecionados`;
 
 
-    const visiveis = obterInteressadosVisiveis();
+    const visiveis = obterPaginaVisivel().registros;
 
     const idsVisiveis = visiveis.map(
         (item) => item.uid
@@ -1001,7 +901,7 @@ selecionarTodos.addEventListener("change", () => {
         return;
     }
 
-    const visiveis = obterInteressadosVisiveis();
+    const visiveis = obterPaginaVisivel().registros;
 
     visiveis.forEach((item) => {
 
@@ -1146,12 +1046,31 @@ async function excluirRegistroSelecionado() {
 // 17 — EVENTOS DA INTERFACE
 // ============================================================
 
+// Navegação e tamanho da página exibida.
+paginaAnterior.addEventListener("click", () => {
+    if (!acessoAutorizado || paginaAtual <= 1) return;
+    paginaAtual--;
+    renderizarInteressados();
+});
+paginaProxima.addEventListener("click", () => {
+    if (!acessoAutorizado) return;
+    paginaAtual++;
+    renderizarInteressados();
+});
+tamanhoPagina.addEventListener("change", () => {
+    paginaAtual = 1;
+    selecionados.clear();
+    renderizarInteressados();
+});
+
 // Pesquisar sem consultar o Firestore novamente.
 
 campoPesquisa.addEventListener("input", () => {
 
     if (!acessoAutorizado) return;
 
+    paginaAtual = 1;
+    selecionados.clear();
     renderizarInteressados();
 });
 
@@ -1162,6 +1081,8 @@ filtroStatus.addEventListener("change", () => {
 
     if (!acessoAutorizado) return;
 
+    paginaAtual = 1;
+    selecionados.clear();
     renderizarInteressados();
 });
 
