@@ -356,7 +356,7 @@ function consultaBase() {
     } else if (busca) {
         // Prefixo do nome, conforme grafia registrada.
         restricoes.push(where("nome", ">=", busca));
-        restricoes.push(where("nome", "<=", busca + "\\uf8ff"));
+        restricoes.push(where("nome", "<=", busca + "\uf8ff"));
         restricoes.push(orderBy("nome"));
         restricoes.push(orderBy(documentId()));
     } else {
