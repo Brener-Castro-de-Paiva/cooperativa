@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#103747">
+    <meta name="description" content="Solicite seu credenciamento como profissional parceiro da COJURIS.">
+    <title>Credenciamento de Parceiros | COJURIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/componentes.css">
+    <link rel="stylesheet" href="./css/paginas/cadastro.css">
+    <link rel="stylesheet" href="./css/responsivo.css">
+</head>
+<body>
+    <header class="cabecalho">
+        <div class="container cabecalho-conteudo">
+            <a class="marca" href="./index.html" aria-label="COJURIS, Portal de Parceiros">
+                <span class="marca-simbolo" aria-hidden="true">◈</span>
+                <span class="marca-identidade">
+                    <strong>COJURIS</strong>
+                    <small>Rede de Profissionais Parceiros</small>
+                </span>
+            </a>
+            <a class="cadastro-voltar" href="./index.html">← Voltar ao Portal de Parceiros</a>
+        </div>
+    </header>
+
+    <main class="cadastro-pagina container">
+        <div class="cadastro-intro">
+            <p class="sobretitulo">REDE DE PARCEIROS</p>
+            <h1>Solicitar credenciamento</h1>
+            <p>Apresente sua especialidade para integrar a rede de profissionais parceiros da COJURIS. O cadastro será analisado antes de qualquer aprovação.</p>
+        </div>
+
+        <div class="cadastro-caixa">
+            <p id="cadastro-mensagem" role="status" aria-live="polite" class="cadastro-mensagem">Verificando sua conta...</p>
+
+            <section id="secao-acesso" hidden aria-labelledby="titulo-acesso">
+                <h2 id="titulo-acesso">Acesso do profissional</h2>
+                <p>Utilize sua conta COJURIS ou crie uma conta com e-mail e senha para acompanhar seu pedido.</p>
+                <form id="form-acesso" class="cadastro-formulario">
+                    <div class="cadastro-campos">
+                        <label>E-mail
+                            <input type="email" id="acesso-email" name="email" autocomplete="email" maxlength="254" required placeholder="seuemail@exemplo.com">
+                        </label>
+                        <label>Senha
+                            <input type="password" id="acesso-senha" name="senha" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres">
+                        </label>
+                    </div>
+                    <div class="cadastro-acoes">
+                        <button type="submit" id="btn-entrar" class="botao botao-primario">Entrar</button>
+                        <button type="button" id="btn-criar-conta" class="botao botao-secundario">Criar minha conta</button>
+                    </div>
+                </form>
+                <p class="cadastro-ajuda">Se já utiliza o Portal do Cooperado, entre com a mesma conta. Não é necessário criar outra.</p>
+            </section>
+
+            <section id="secao-solicitacao" hidden aria-labelledby="titulo-solicitacao">
+                <div class="cadastro-sessao">
+                    <div>
+                        <h2 id="titulo-solicitacao">Seus dados profissionais</h2>
+                        <p>Conta conectada: <strong id="email-conectado">—</strong></p>
+                    </div>
+                    <button type="button" id="btn-sair" class="cadastro-sair">Sair</button>
+                </div>
+                <form id="form-credenciamento" class="cadastro-formulario">
+                    <div class="cadastro-campos">
+                        <label>Nome completo
+                            <input id="parceiro-nome" name="nome" autocomplete="name" maxlength="150" required placeholder="Seu nome completo">
+                        </label>
+                        <label>Especialidade principal
+                            <select id="parceiro-especialidade" name="especialidade" required>
+                                <option value="">Selecione sua especialidade</option>
+                                <option value="Contabilidade">Contabilidade</option>
+                                <option value="Perícia contábil">Perícia contábil</option>
+                                <option value="Cálculos judiciais">Cálculos judiciais</option>
+                                <option value="Engenharia">Engenharia</option>
+                                <option value="Perícia digital">Perícia digital</option>
+                                <option value="Tecnologia">Tecnologia</option>
+                                <option value="Outras especialidades">Outras especialidades</option>
+                            </select>
+                        </label>
+                        <label>Cidade
+                            <input id="parceiro-cidade" name="cidade" maxlength="100" required placeholder="Cidade">
+                        </label>
+                        <label>UF
+                            <select id="parceiro-uf" name="uf" required>
+                                <option value="">Selecione</option>
+                                <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+                                <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+                                <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+                                <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                                <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+                                <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+                                <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+                                <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                                <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+                            </select>
+                        </label>
+                        <label class="cadastro-largura-total">Registro profissional ou identificação de atuação
+                            <input id="parceiro-registro" name="registro" maxlength="120" required placeholder="Ex.: CRC, CREA, certificação ou descrição da atuação">
+                        </label>
+                    </div>
+                    <label class="cadastro-declaracao">
+                        <input id="parceiro-declaracao" type="checkbox" required>
+                        <span>Declaro que os dados informados são verdadeiros e estou ciente de que a solicitação não representa aprovação ou vínculo automático com a COJURIS.</span>
+                    </label>
+                    <p class="cadastro-ajuda">Não envie documentos pessoais, senhas ou informações sensíveis neste formulário. A comprovação profissional poderá ser solicitada por um canal seguro posteriormente.</p>
+                    <div class="cadastro-acoes">
+                        <button id="btn-enviar" type="submit" class="botao botao-primario">Enviar solicitação</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="secao-protocolo" hidden aria-labelledby="titulo-protocolo">
+                <h2 id="titulo-protocolo">Solicitação registrada</h2>
+                <p id="protocolo-texto">Seu credenciamento está registrado para análise administrativa.</p>
+                <div class="cadastro-protocolo"><span>Situação</span><strong id="protocolo-status">—</strong></div>
+                <p class="cadastro-ajuda">As decisões dependem da análise da COJURIS. Este registro não concede acesso automático à rede de parceiros.</p>
+                <div class="cadastro-acoes">
+                    <a class="botao botao-secundario" href="./index.html">Voltar ao Portal de Parceiros</a>
+                    <button type="button" id="btn-sair-protocolo" class="botao botao-secundario">Sair da conta</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="rodape">
+        <div class="container rodape-conteudo">
+            <div class="rodape-identidade"><strong>COJURIS</strong><span>Rede de Profissionais Parceiros</span></div>
+            <a class="cadastro-voltar" href="../index.html">Página inicial COJURIS</a>
+        </div>
+    </footer>
+    <script type="module" src="./js/paginas/cadastro.js"></script>
+</body>
+</html>
