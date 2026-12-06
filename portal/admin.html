@@ -30,6 +30,8 @@
 
     <!-- Estilos específicos da administração -->
     <link rel="stylesheet" href="./css/admin.css">
+    <!-- Layout tabular, isolado do restante do portal -->
+    <link rel="stylesheet" href="./css/admin-tabelas.css">
 
 </head>
 
@@ -314,7 +316,7 @@
                         disabled
                     >
 
-                    <span>Selecionar itens visíveis</span>
+                    <span>Selecionar itens desta página</span>
 
                 </label>
 
@@ -351,18 +353,43 @@
             </p>
 
 
-            <!-- ==================================
-                 07 — LISTAGEM DINÂMICA
+            <!-- LISTAGEM TABULAR DE CADASTROS -->
+            <div class="admin-tabela-rolagem" role="region"
+                 aria-label="Tabela de interessados" tabindex="0">
+                <table class="admin-tabela-interessados">
+                    <caption class="sr-only">
+                        Cadastros de interessados na COJURIS
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Selecionar</th>
+                            <th scope="col">Profissional</th>
+                            <th scope="col">OAB</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col">Verificação</th>
+                            <th scope="col">Análise</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-interessados" class="admin-lista"></tbody>
+                </table>
+            </div>
 
-                 O admin.js cria os cartões aqui.
-
-                 Não inserimos usuários manualmente.
-                 ================================== -->
-
-            <div
-                id="lista-interessados"
-                class="admin-lista"
-            ></div>
+            <nav class="admin-paginacao" aria-label="Paginação de interessados">
+                <span id="admin-paginacao-resumo" aria-live="polite">
+                    Nenhum registro carregado
+                </span>
+                <div class="admin-paginacao-controles">
+                    <label for="admin-tamanho-pagina">Por página</label>
+                    <select id="admin-tamanho-pagina" aria-label="Registros por página">
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <button id="admin-pagina-anterior" type="button" disabled>Anterior</button>
+                    <span id="admin-pagina-atual">1 de 1</span>
+                    <button id="admin-pagina-proxima" type="button" disabled>Próxima</button>
+                </div>
+            </nav>
 
         </section>
         
