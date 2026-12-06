@@ -17,15 +17,21 @@
     <link rel="stylesheet" href="../css/admin/layout.css">
     <link rel="stylesheet" href="../css/admin/tabelas.css">
     <link rel="stylesheet" href="../css/admin/responsivo.css">
+    <link rel="stylesheet" href="../css/admin/operacional.css">
 </head>
 
 <body class="adm-pagina">
+    <section id="adm-estado-acesso" class="adm-acesso-status" role="status" aria-live="polite">
+        <strong>COJURIS — Administração de Parceiros</strong>
+        <p id="adm-texto-acesso">Verificando acesso administrativo...</p>
+        <a href="../../portal/index.html">Entrar no Portal do Cooperado</a>
+    </section>
 
     <a class="adm-pular" href="#conteudo">
         Ir para o conteúdo
     </a>
 
-    <div class="adm-estrutura">
+    <div class="adm-estrutura" hidden>
 
         <!-- MENU ADMINISTRATIVO -->
 
@@ -112,7 +118,7 @@
                 </div>
 
                 <div class="adm-topo-direita">
-                    <span class="adm-ambiente">Demonstração</span>
+                    <span class="adm-ambiente">Administração protegida</span>
                 </div>
             </header>
 
@@ -124,15 +130,10 @@
                     <p>Consulte e organize as solicitações de ingresso na rede.</p>
                 </section>
 
-                <!-- AVISO DE AMBIENTE NÃO OPERACIONAL -->
-
-                <div class="adm-aviso" role="note">
-                    <strong>Dados de demonstração</strong>
-                    <p>
-                        Os registros desta tela são fictícios.
-                        Nenhuma aprovação ou alteração cadastral
-                        é realizada nesta versão.
-                    </p>
+                <div class="adm-aviso" role="status" aria-live="polite">
+                    <strong>Credenciamentos reais</strong>
+                    <p id="adm-mensagem">Aguardando a autenticação administrativa.</p>
+                    <button type="button" id="atualizar-credenciamentos" class="adm-botao-discreto" disabled>Atualizar registros</button>
                 </div>
 
                 <!-- BUSCA E FILTROS -->
@@ -153,7 +154,7 @@
                                     type="search"
                                     id="busca-credenciamento"
                                     class="adm-campo-busca"
-                                    placeholder="Nome, área ou cidade"
+                                    placeholder="Buscar na página atual"
                                     autocomplete="off"
                                 >
                             </label>
@@ -171,7 +172,7 @@
                             </label>
 
                             <label class="adm-grupo-campo">
-                                <span>Ordenar</span>
+                                <span>Ordenação (na página)</span>
                                 <select id="ordenacao" class="adm-campo-select">
                                     <option value="recentes">Mais recentes</option>
                                     <option value="antigos">Mais antigos</option>
@@ -194,7 +195,7 @@
                     <div class="adm-tabela-container">
                         <table class="adm-tabela adm-tabela-credenciamentos">
                             <caption class="adm-sr-only">
-                                Lista demonstrativa de credenciamentos
+                                Lista de credenciamentos reais
                             </caption>
                             <thead>
                                 <tr>
@@ -209,7 +210,7 @@
                             <tbody id="corpo-credenciamentos">
                                 <tr>
                                     <td colspan="6" class="adm-tabela-vazia">
-                                        Carregando demonstração...
+                                        Aguardando autenticação...
                                     </td>
                                 </tr>
                             </tbody>
@@ -289,17 +290,23 @@
                     </dl>
 
                     <p class="adm-detalhes-observacao">
-                        A consulta é demonstrativa. Aprovação, indeferimento
-                        e solicitação de documentos serão disponibilizados
-                        após a integração segura com a administração.
+                        As decisões são registradas no Firestore. Confira os dados
+                        e a documentação profissional antes de aprovar ou indeferir.
                     </p>
+                    <div id="adm-decisoes" class="adm-decisoes">
+                        <button type="button" id="adm-aprovar" class="adm-botao-decidir">Aprovar</button>
+                        <button type="button" id="adm-analisar" class="adm-botao-discreto">Em análise</button>
+                        <button type="button" id="adm-complementar" class="adm-botao-discreto">Solicitar complementação</button>
+                        <button type="button" id="adm-indeferir" class="adm-botao-discreto">Indeferir</button>
+                        <button type="button" id="adm-excluir" class="adm-botao-excluir">Excluir registro</button>
+                    </div>
                 </section>
 
             </main>
 
             <footer class="adm-rodape">
                 <span>COJURIS — Gestão de Profissionais Parceiros</span>
-                <span>Ambiente demonstrativo</span>
+                <span>Operações sujeitas à autorização Firestore</span>
             </footer>
         </div>
     </div>
