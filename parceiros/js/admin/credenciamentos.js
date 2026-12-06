@@ -9,7 +9,8 @@ import { iniciarNavegacaoAdmin } from "./componentes/navegacao.js";
 import { auth, db, observarAdministrador } from "../core/admin-firebase.js";
 import {
     collection, query, where, limit, startAfter, getDocs,
-    doc, updateDoc, deleteDoc, serverTimestamp
+    doc, updateDoc, deleteDoc, serverTimestamp,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 import { renderizarTabela } from "./componentes/tabela.js";
 
@@ -20,7 +21,8 @@ const STATUS = {
     em_analise: "Em análise",
     aprovado: "Aprovado",
     complementacao: "Complementação",
-    indeferido: "Indeferido"
+    indeferido: "Indeferido",
+    suspenso: "Suspenso"
 };
 const estado = {
     usuario: null, pagina: 1, cursores: [null], proxima: false,
@@ -58,7 +60,7 @@ function emOperacao(ocupado) {
     ui.anterior.disabled = ocupado || estado.pagina <= 1;
     ui.proxima.disabled = ocupado || !estado.proxima;
     ["adm-aprovar", "adm-analisar", "adm-complementar",
-     "adm-indeferir", "adm-excluir"].forEach(id => {
+     "adm-indeferir", "adm-excluir", "adm-suspender", "adm-reativar"].forEach(id => {
         el(id).disabled = ocupado;
     });
 }
@@ -130,7 +132,9 @@ async function carregar() {
                 localidade: dados.localidade || "Não informada",
                 registro: dados.registro || "Não informado",
                 data: converterData(dados),
-                status: dados.status || "pendente"
+                status: dados.status || "pendente",
+                suspensaoMotivo: dados.suspensaoMotivo || "",
+                suspensoEm: dados.suspensoEm || null
             };
         });
         if (estado.proxima && docsPagina.length) {
@@ -209,6 +213,14 @@ function abrirDetalhes(registro) {
     el("adm-indeferir").hidden = !pendente;
     el("adm-analisar").hidden = registro.status !== "pendente";
     el("adm-complementar").hidden = !["pendente", "em_analise"].includes(registro.status);
+    el("adm-suspender").hidden = registro.status !== "aprovado";
+    el("adm-reativar").hidden = registro.status !== "suspenso";
+    const temSuspensao = Boolean(registro.suspensaoMotivo);
+    el("adm-suspensao-info").hidden = !temSuspensao;
+    el("adm-suspensao-motivo").textContent = registro.suspensaoMotivo || "—";
+    el("adm-suspensao-data").textContent = registro.suspensoEm?.toDate
+        ? registro.suspensoEm.toDate().toLocaleString("pt-BR") : "—";
+    void carregarHistorico(registro.id);
     ui.detalhes.hidden = false;
     ui.detalhes.scrollIntoView({ behavior: "auto", block: "start" });
     ui.detalhes.focus({ preventScroll: true });
@@ -234,6 +246,116 @@ async function alterarStatus(status) {
         emOperacao(false);
         reiniciarPaginacao();
         await carregar();
+    }
+}
+
+
+/**
+ * Histórico independente do cadastro. Cada decisão gera um documento
+ * imutável na subcoleção e a atualização ocorre no mesmo lote atômico.
+ */
+async function carregarHistorico(uid) {
+    const painel = el("adm-historico");
+    const lista = el("adm-historico-lista");
+    painel.hidden = false;
+    lista.replaceChildren();
+    const item = document.createElement("li");
+    item.textContent = "Consultando histórico...";
+    lista.appendChild(item);
+    try {
+        const resultado = await getDocs(
+            collection(db, "parceiros_credenciamentos", uid, "historico")
+        );
+        if (estado.selecionado?.id !== uid) return;
+        const eventos = resultado.docs.map(d => d.data()).sort((a,b) =>
+            (b.ocorridoEm?.toMillis?.() || 0) - (a.ocorridoEm?.toMillis?.() || 0));
+        lista.replaceChildren();
+        if (!eventos.length) {
+            const vazio = document.createElement("li");
+            vazio.textContent = "Nenhuma suspensão ou reativação registrada neste histórico.";
+            lista.appendChild(vazio);
+            return;
+        }
+        eventos.forEach(e => {
+            const li = document.createElement("li");
+            const data = e.ocorridoEm?.toDate?.().toLocaleString("pt-BR") || "Data indisponível";
+            const titulo = e.statusNovo === "suspenso" ? "Suspensão" : "Reativação";
+            li.textContent = `${data} — ${titulo}. ${e.motivo || ""}`;
+            lista.appendChild(li);
+        });
+    } catch (erro) {
+        if (estado.selecionado?.id === uid) {
+            lista.replaceChildren();
+            const falha = document.createElement("li");
+            falha.textContent = "Não foi possível consultar o histórico.";
+            lista.appendChild(falha);
+        }
+    }
+}
+
+async function mudarSuspensao(reativar) {
+    const registro = estado.selecionado;
+    const admin = estado.usuario;
+    if (!registro || !admin || estado.carregando) return;
+    const anterior = reativar ? "suspenso" : "aprovado";
+    const novo = reativar ? "aprovado" : "suspenso";
+    if (registro.status !== anterior) return;
+    const resposta = window.prompt(
+        reativar
+            ? `Informe a justificativa para reativar o cadastro de ${registro.nome} (mínimo 10 caracteres):`
+            : `Informe o motivo da suspensão do cadastro de ${registro.nome} (mínimo 10 caracteres):`
+    );
+    if (resposta === null) return;
+    const motivo = resposta.trim();
+    if (motivo.length < 10 || motivo.length > 500) {
+        informar("A justificativa deve ter entre 10 e 500 caracteres.");
+        return;
+    }
+    if (!window.confirm(
+        `Confirmar ${reativar ? "reativação" : "suspensão"} de ${registro.nome}? A decisão será registrada no histórico.`
+    )) return;
+
+    emOperacao(true);
+    let sucesso = false;
+    try {
+        const referencia = doc(colecao, registro.id);
+        const evento = doc(collection(referencia, "historico"));
+        const lote = writeBatch(db);
+        const campos = {
+            status: novo,
+            atualizadoEm: serverTimestamp(),
+            atualizadoPor: admin.uid
+        };
+        if (reativar) {
+            campos.reativadoEm = serverTimestamp();
+            campos.reativadoPor = admin.uid;
+        } else {
+            campos.suspensaoMotivo = motivo;
+            campos.suspensoEm = serverTimestamp();
+            campos.suspensoPor = admin.uid;
+        }
+        lote.update(referencia, campos);
+        lote.set(evento, {
+            statusAnterior: anterior,
+            statusNovo: novo,
+            motivo,
+            administradorUid: admin.uid,
+            ocorridoEm: serverTimestamp()
+        });
+        await lote.commit();
+        sucesso = true;
+    } catch (erro) {
+        console.error("Falha na suspensão ou reativação:", erro.code || erro.message);
+        informar("Não foi possível registrar a decisão no Firestore.");
+    } finally {
+        emOperacao(false);
+        if (sucesso) {
+            reiniciarPaginacao();
+            await carregar();
+            informar(reativar
+                ? "Credenciamento reativado. Decisão registrada no histórico."
+                : "Credenciamento suspenso. Decisão registrada no histórico.");
+        }
     }
 }
 
@@ -302,6 +424,8 @@ function iniciar() {
     ].forEach(([id, status]) =>
         el(id).addEventListener("click", () => void alterarStatus(status))
     );
+    el("adm-suspender").addEventListener("click", () => void mudarSuspensao(false));
+    el("adm-reativar").addEventListener("click", () => void mudarSuspensao(true));
     el("adm-excluir").addEventListener("click", () => void excluir());
 
     observarAdministrador({
