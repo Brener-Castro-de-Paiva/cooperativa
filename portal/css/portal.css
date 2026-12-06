@@ -1180,3 +1180,28 @@ body.admin-page {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Retorno discreto à página institucional no cadastro e login. */
+.portal-container .portal-voltar-home {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    width: fit-content;
+    min-height: 36px;
+    margin: 0 0 18px auto;
+    padding: 5px 2px;
+    color: #58747f;
+    font-size: .82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+.portal-container .portal-voltar-home:hover {
+    color: #118d8c;
+}
+.portal-container .portal-voltar-home:focus-visible {
+    outline: 2px solid #118d8c;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
