@@ -517,10 +517,9 @@ onAuthStateChanged(
                 perfil !== "leitor"
             ) {
 
-                mostrarBloqueio(
-                    "Sua conta não possui autorização " +
-                    "para acessar os comunicados."
-                );
+                mostrarBloqueio(perfil === "suspenso"
+                    ? "Seu cadastro está suspenso pela administração. O acesso aos comunicados está temporariamente bloqueado."
+                    : "Sua conta não possui autorização para acessar os comunicados.");
 
                 return;
             }
