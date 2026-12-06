@@ -1,0 +1,80 @@
+/* COJURIS — Formulário de credenciamento de parceiros. */
+.cadastro-pagina {
+    padding-top: 68px;
+    padding-bottom: 88px;
+    max-width: 940px;
+}
+.cadastro-intro { max-width: 690px; margin-bottom: 31px; }
+.cadastro-intro h1 { color: var(--cor-primaria); font-size: clamp(2rem, 4vw, 2.7rem); margin-bottom: 13px; }
+.cadastro-intro > p:last-child { color: var(--cor-texto-suave); max-width: 660px; }
+.cadastro-voltar { font-size: .83rem; font-weight: 600; color: var(--cor-primaria-clara); }
+.cadastro-voltar:hover { color: var(--cor-destaque); }
+.cadastro-caixa {
+    padding: clamp(22px, 4vw, 38px);
+    border: 1px solid var(--cor-borda);
+    border-radius: 11px;
+    background: #fff;
+}
+.cadastro-caixa section[hidden] { display: none !important; }
+.cadastro-caixa section h2 { font-size: 1.35rem; color: var(--cor-primaria); margin: 0 0 9px; }
+.cadastro-caixa section > p { color: var(--cor-texto-suave); font-size: .88rem; }
+.cadastro-mensagem {
+    padding: 11px 14px;
+    margin: 0 0 24px;
+    background: #eef8f6;
+    border: 1px solid #d2eae6;
+    border-radius: 7px;
+    color: #166f68;
+    font-size: .85rem;
+}
+.cadastro-mensagem.erro { background: #fff3f1; border-color: #eed6d2; color: #8b4040; }
+.cadastro-formulario { margin-top: 22px; }
+.cadastro-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 18px;
+}
+.cadastro-campos label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--cor-texto);
+    font-weight: 600;
+    font-size: .84rem;
+}
+.cadastro-campos label.cadastro-largura-total { grid-column: 1 / -1; }
+.cadastro-campos input, .cadastro-campos select {
+    width: 100%;
+    min-width: 0;
+    min-height: 45px;
+    padding: 10px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--cor-texto);
+    font-weight: 400;
+}
+.cadastro-campos input:focus-visible, .cadastro-campos select:focus-visible {
+    border-color: var(--cor-destaque);
+    outline: 2px solid rgba(21,141,133,.13);
+}
+.cadastro-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.cadastro-acoes button:disabled { opacity: .55; cursor: not-allowed; }
+.cadastro-ajuda { color: var(--cor-texto-suave); font-size: .78rem !important; margin-top: 16px; }
+.cadastro-declaracao { display: flex; align-items: flex-start; gap: 12px; margin-top: 23px; font-size: .84rem; line-height: 1.55; }
+.cadastro-declaracao input { flex: 0 0 auto; margin-top: 5px; width: 17px; height: 17px; }
+.cadastro-sessao { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+.cadastro-sessao p { color: var(--cor-texto-suave); font-size: .82rem; overflow-wrap: anywhere; }
+.cadastro-sair { border: 1px solid var(--cor-borda); padding: 8px 15px; border-radius: 7px; background: #fff; color: var(--cor-primaria); }
+.cadastro-protocolo { display: flex; align-items: center; gap: 14px; margin: 24px 0; padding: 16px 18px; background: #f5f8f8; border: 1px solid var(--cor-borda); border-radius: 8px; }
+.cadastro-protocolo span { color: var(--cor-texto-suave); }
+.cadastro-protocolo strong { color: var(--cor-primaria); }
+
+@media (max-width: 650px) {
+    .cadastro-pagina { padding-top: 40px; padding-bottom: 60px; }
+    .cadastro-campos { grid-template-columns: 1fr; }
+    .cadastro-campos label.cadastro-largura-total { grid-column: auto; }
+    .cadastro-caixa { padding: 20px 17px; }
+    .cadastro-voltar { font-size: .76rem; text-align: right; }
+    .cadastro-acoes .botao { flex: 1 1 170px; }
+}
